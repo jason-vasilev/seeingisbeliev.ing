@@ -1,0 +1,80 @@
+---
+import { render } from "astro:content";
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+import FormattedDate from "../../components/FormattedDate.astro";
+import { getPosts } from "../../content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+export const getStaticPaths = (async () => {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { id: post.id }, props: { post } }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { post } = Astro.props;
+const { title, description, date, updated } = post.data;
+const { Content } = await render(post);
+---
+
+<BaseLayout title={title} description={description} type="article">
+  <article class="post">
+    <header class="post__header">
+      <h1 class="post__title">{title}</h1>
+      <p class="post__meta">
+        <FormattedDate date={date} />
+        {updated && <span>, updated <FormattedDate date={updated} /></span>}
+      </p>
+    </header>
+    <div class="post__body">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .post__header {
+    margin-bottom: 2.5rem;
+  }
+
+  .post__title {
+    margin: 0;
+    font-size: clamp(2rem, 6vw, 2.75rem);
+    letter-spacing: -0.02em;
+  }
+
+  .post__meta {
+    margin: 0.75rem 0 0;
+    color: var(--color-muted);
+  }
+
+  /* Markdown output has no classes, so style its elements inside the block. */
+  .post__body {
+    overflow-wrap: break-word;
+  }
+
+  .post__body :global(h2),
+  .post__body :global(h3) {
+    margin: 2.5rem 0 0.75rem;
+  }
+
+  .post__body :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+  }
+
+  .post__body :global(pre) {
+    padding: 1rem;
+    overflow-x: auto;
+    border: 1px solid var(--color-line);
+    border-radius: 0.375rem;
+    line-height: 1.5;
+  }
+
+  .post__body :global(blockquote) {
+    margin-inline: 0;
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--color-muted);
+    color: var(--color-muted);
+  }
+</style>

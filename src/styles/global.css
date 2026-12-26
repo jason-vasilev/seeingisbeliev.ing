@@ -1,0 +1,56 @@
+:root {
+  color-scheme: light dark;
+
+  --color-background: light-dark(#fbfaf7, #14161a);
+  --color-text: light-dark(#1c1e22, #e8e6e1);
+  --color-muted: light-dark(#5d616a, #a0a4ad);
+  --color-line: light-dark(#dedbd3, #30343b);
+  --color-accent: light-dark(#0b5d57, #6fd0c5);
+
+  --font-body: ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --page-width: 44rem;
+  --page-gutter: 1.25rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+a {
+  color: var(--color-accent);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}

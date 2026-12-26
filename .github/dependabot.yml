@@ -1,0 +1,23 @@
+# Why: keep dependencies current without taking releases on day one. The 7-day
+# cooldown gives others time to find broken or hijacked versions.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      # Astro packages depend on each other, so update them together.
+      astro:
+        patterns:
+          - astro
+          - "@astrojs/*"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7

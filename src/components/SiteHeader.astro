@@ -1,0 +1,70 @@
+---
+import { SITE } from "../consts";
+
+const links = [
+  { href: "/#projects", label: "Projects" },
+  { href: "/blog/", label: "Blog" },
+];
+const { pathname } = Astro.url;
+---
+
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="site-header__name" href="/">{SITE.name}</a>
+    <nav class="site-header__nav" aria-label="Main">
+      {
+        links.map(({ href, label }) => (
+          <a
+            class:list={[
+              "site-header__link",
+              { "site-header__link--active": pathname.startsWith(href) },
+            ]}
+            href={href}
+            aria-current={pathname === href ? "page" : undefined}
+          >
+            {label}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .site-header__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    max-width: calc(var(--page-width) + 2 * var(--page-gutter));
+    margin-inline: auto;
+    padding: 1.25rem var(--page-gutter);
+  }
+
+  .site-header__name {
+    color: var(--color-text);
+    font-family: var(--font-mono);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .site-header__nav {
+    display: flex;
+    gap: 1.25rem;
+  }
+
+  .site-header__link {
+    color: var(--color-muted);
+    text-decoration: none;
+  }
+
+  .site-header__link:hover,
+  .site-header__link--active {
+    color: var(--color-accent);
+  }
+</style>

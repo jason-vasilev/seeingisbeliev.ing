@@ -1,0 +1,59 @@
+---
+import PostList from "../components/PostList.astro";
+import ProjectList from "../components/ProjectList.astro";
+import { SITE } from "../consts";
+import { getPosts, getProjects } from "../content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const posts = (await getPosts()).slice(0, 5);
+const projects = await getProjects();
+---
+
+<BaseLayout>
+  <div class="home">
+    <section class="home__intro">
+      <h1 class="home__title">{SITE.author}</h1>
+      <p class="home__lead">{SITE.intro}</p>
+    </section>
+
+    <section class="home__section" id="projects">
+      <h2 class="home__heading">Projects</h2>
+      <ProjectList projects={projects} />
+    </section>
+
+    <section class="home__section">
+      <h2 class="home__heading">Latest posts</h2>
+      <PostList posts={posts} />
+      {posts.length > 0 && <a class="home__more" href="/blog/">All posts</a>}
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .home__title {
+    margin: 0;
+    font-size: clamp(2.25rem, 8vw, 3.5rem);
+    letter-spacing: -0.03em;
+  }
+
+  .home__lead {
+    max-width: 34rem;
+    margin: 1rem 0 0;
+    color: var(--color-muted);
+    font-size: 1.25rem;
+  }
+
+  .home__section {
+    margin-top: 4rem;
+  }
+
+  .home__heading {
+    margin: 0 0 1rem;
+    font-size: 1.5rem;
+  }
+
+  .home__more {
+    display: inline-block;
+    margin-top: 0.5rem;
+  }
+</style>

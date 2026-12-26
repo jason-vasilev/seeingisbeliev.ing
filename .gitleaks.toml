@@ -1,0 +1,6 @@
+# Stops secrets from entering this public repository's history.
+# Used by .githooks/pre-commit. Add project rules or allowlists below.
+title = "seeingisbeliev.ing"
+
+[extend]
+useDefault = true
