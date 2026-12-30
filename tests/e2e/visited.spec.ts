@@ -52,8 +52,8 @@ for (const colorScheme of ["light", "dark"] as const) {
 
       // The pointer is moved away, so that no hover colour is in the picture.
       await page.mouse.move(0, 0);
-      // Before the visit the row shows no plum at all: the eye beside the
-      // number is there, but in the colour of the paper.
+      // Before the visit the row shows no plum at all: the eyes beside the
+      // number are there, but in the colour of the paper.
       expect(await pixelsOf(row, plum), "the row before the visit").toBe(0);
 
       await link.click();
@@ -65,8 +65,8 @@ for (const colorScheme of ["light", "dark"] as const) {
       const seenRow = page.locator(".entry-list__item", { has: page.locator(`a[href="${href}"]`) }).first();
       const title = await pixelsOf(seenRow.locator(".entry-list__link"), plum);
       expect(title, "the title after the visit").toBeGreaterThan(20);
-      // The row holds more plum than its title: the eye.
-      expect(await pixelsOf(seenRow, plum), "the eye after the visit").toBeGreaterThan(title);
+      // The row holds more plum than its title: the eyes.
+      expect(await pixelsOf(seenRow, plum), "the eyes after the visit").toBeGreaterThan(title);
       expect(await pixelsOf(menu.first(), plum), "the menu link, also visited").toBe(0);
     });
   });

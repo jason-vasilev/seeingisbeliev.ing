@@ -1,5 +1,4 @@
 import { getCollection, type CollectionEntry } from "astro:content";
-import type { CategorySlug } from "./data/categories";
 import { countTags } from "./lib/posts";
 
 export type Post = CollectionEntry<"blog">;
@@ -20,21 +19,8 @@ export async function getProjects(): Promise<Project[]> {
   return projects.toSorted((a, b) => a.data.order - b.data.order);
 }
 
-export async function getPostsByCategory(category: CategorySlug): Promise<Post[]> {
-  return (await getPosts()).filter(({ data }) => data.category === category);
-}
-
-export async function getPostsByTag(tag: string): Promise<Post[]> {
-  return (await getPosts()).filter(({ data }) => data.tags.includes(tag));
-}
-
 export async function getTags() {
   return countTags(await getPosts());
-}
-
-/** The project a post is the case study of, if there is one. */
-export async function getProjectForPost(post: Post): Promise<Project | undefined> {
-  return (await getProjects()).find(({ data }) => data.post.id === post.id);
 }
 
 export const postUrl = (post: Pick<Post, "id">) => `/blog/${post.id}/`;

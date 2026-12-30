@@ -26,7 +26,7 @@ Check any Astro API against the installed package, not memory: types are in `nod
 | `src/styles/global.css` | Design tokens, base element styles, a few `u-` utilities, page transition rules. |
 | `src/scripts/` | Client TypeScript modules. A component loads one with `<script src="../scripts/eyes.ts"></script>`. |
 | `src/assets/` | Images and font files that Astro must process. |
-| `public/` | Files copied as they are (`favicon.svg`, and `count.js`, GoatCounter's page counter). Nothing here is optimised. `robots.txt` is not here: `src/pages/robots.txt.ts` builds it from `SITE.launched`. |
+| `public/` | Files copied as they are (`favicon.svg`, `social-card.png`, and `count.js`, GoatCounter's page counter). Nothing here is optimised. `robots.txt` is not here: `src/pages/robots.txt.ts` builds it from `SITE.launched`. |
 
 ## Components
 
@@ -71,10 +71,11 @@ const Heading = `h${headingLevel}` as const;
 
 - Class names are BEM: `block__element--modifier`. No element selectors or IDs in component styles. No nesting deeper than one level of meaning (`block__element`, never `block__a__b`).
 - Colours, fonts, sizes, space and easing come from the custom properties in `src/styles/global.css` (`--color-*`, `--font-*`, `--text-*`, `--space-*`, `--ease-*`, `--duration-*`). Read that file for the current names. Add a token there before you use a new value twice. No hex colour and no loose `rem` gap in a component.
-- Shared helpers are the few `u-` classes in `global.css` (`u-visually-hidden`, `u-wrap`). Do not add one for a single use.
+- Shared helpers are the few `u-` classes in `global.css` (`u-visually-hidden`, `u-wrap`, `u-label`). Do not add one for a single use.
+- A component that takes `class` must also spread the rest of its props onto its root element, as `Icon.astro` does. Astro passes the caller's scope attribute there; without it the caller's styles for that class never match.
 - Classes are for style. A script finds its elements through `data-` attributes.
 - Colours use `light-dark()` so both schemes work. Check both when you add one.
-- Use `:global()` only to style Markdown output inside a block, as `src/pages/blog/[...id].astro` does.
+- Markdown output cannot carry a scope attribute. Its styles are in `src/styles/prose.css`, under the `.prose` block, which the post page imports. Do not reach for `:global()` instead.
 - Use logical properties (`margin-inline`, `padding-block`) and `rem`. State classes are modifiers (`site-header__link--active`), set with `class:list`.
 - No `style=""` attributes and no `define:vars`. The Content Security Policy blocks inline style attributes.
 
@@ -122,7 +123,7 @@ import portrait from "../assets/portrait.jpg";
 />
 ```
 
-- `priority` sets `loading="eager"`, `decoding="sync"` and `fetchpriority="high"`. Use it on one image per page: the largest one above the fold. Every other image is lazy by default.
+- `priority` sets `loading="eager"`, `decoding="sync"` and `fetchpriority="high"`. The pages write `loading="eager" fetchpriority="high"` themselves, which leaves decoding to the browser. Either way, use it on one image per page: the largest one above the fold. Every other image is lazy by default.
 - Astro writes `width` and `height` from the source file. Do not remove them.
 - Never link a photo from `public/`. It ships at full size with its metadata.
 - Sizes and budgets are in the `web-performance` skill.

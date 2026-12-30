@@ -128,21 +128,21 @@
 .prose .token.attr-value,
 .prose .token.char,
 .prose .token.inserted {
-  color: light-dark(#1f6b47, #8fd4a8);
+  color: var(--color-code-string);
 }
 
 .prose .token.function,
 .prose .token.class-name,
 .prose .token.attr-name,
 .prose .token.property {
-  color: light-dark(#1d4f9e, #8ab4ff);
+  color: var(--color-code-name);
 }
 
 .prose .token.number,
 .prose .token.boolean,
 .prose .token.constant,
 .prose .token.builtin {
-  color: light-dark(#7a3e9d, #d4a5f5);
+  color: var(--color-code-value);
 }
 
 .prose .token.punctuation,

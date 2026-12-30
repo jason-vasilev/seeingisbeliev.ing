@@ -8,7 +8,7 @@ import { PERSON, SITE } from "../consts";
 import { getPosts, getProjects, projectAnchor } from "../content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { postEntry } from "../lib/entries";
-import { graph, PERSON_ID, webPageNode } from "../lib/schema";
+import { graph, PERSON_ID, personNode, webPageNode } from "../lib/schema";
 
 const posts = (await getPosts()).slice(0, 5);
 const projects = (await getProjects()).filter(({ data }) => data.featured).slice(0, 5);
@@ -23,6 +23,8 @@ const projectEntries: Entry[] = projects.map((project) => ({
 const postEntries: Entry[] = posts.map(postEntry);
 
 const schema = graph(
+  // This page shows the role, the employer and the city.
+  personNode({ role: true, city: true }),
   webPageNode({
     path: "/",
     name: `${PERSON.name}, ${PERSON.role}`,
@@ -42,6 +44,8 @@ const facts = [
   <section class="hero u-wrap" aria-labelledby="hero-title">
     <h1 class="hero__title" id="hero-title">
       <span class="hero__kicker u-label">{PERSON.name}, {PERSON.role}</span>
+      {/* Read as text, the two parts of the heading need a break between them. */}
+      <span class="u-visually-hidden">. </span>
       <span class="hero__motto">
         <span class="hero__line">
           Seeing is <span class="hero__eyes"><Eyes variant="hero" /></span>
@@ -58,7 +62,7 @@ const facts = [
     <figure class="hero__portrait">
       <Image
         src={portrait}
-        alt="Jason Vasilev, a bald man with a dark beard, smiling at a desk in a red checked shirt."
+        alt={PERSON.portraitAlt}
         widths={[240, 360, 480, 720]}
         sizes="(width >= 56rem) 22rem, 12rem"
         quality={70}
@@ -157,7 +161,7 @@ const facts = [
   .hero__more {
     display: inline-flex;
     align-items: center;
-    min-height: 2.75rem;
+    min-height: var(--target-min);
     font-weight: 500;
   }
 
@@ -186,6 +190,7 @@ const facts = [
 
   .hero__fact {
     display: grid;
+    align-content: start;
     gap: var(--space-1);
     padding-block: var(--space-4);
     border-bottom: 1px solid var(--color-line);

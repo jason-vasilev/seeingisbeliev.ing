@@ -39,19 +39,65 @@ export function countTags(posts: readonly PostLike[]): { tag: string; count: num
     .toSorted((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
 }
 
-/** "web-performance" becomes "Web performance". Short tags stay upper case. */
+// Words that a tag must spell in one set way. A tag slug is lower case, so
+// the right capitals cannot be worked out from it.
+// A Map, not an object: a tag may hold any word, "constructor" too.
+const TAG_WORDS = new Map([
+  ["aeo", "AEO"],
+  ["ai", "AI"],
+  ["api", "API"],
+  ["aria", "ARIA"],
+  ["css", "CSS"],
+  ["csp", "CSP"],
+  ["html", "HTML"],
+  ["javascript", "JavaScript"],
+  ["llm", "LLM"],
+  ["pwa", "PWA"],
+  ["rss", "RSS"],
+  ["seo", "SEO"],
+  ["typescript", "TypeScript"],
+  ["ux", "UX"],
+  ["wcag", "WCAG"],
+]);
+
+/**
+ * "web-performance" becomes "Web performance", and "technical-seo" becomes
+ * "Technical SEO". A word that is not in TAG_WORDS stays lower case, but
+ * the first word gets a capital.
+ */
 export function tagLabel(tag: string): string {
-  const words = tag.replaceAll("-", " ");
-  if (words.length <= 3) return words.toUpperCase();
-  return words.charAt(0).toUpperCase() + words.slice(1);
+  const words = tag.split("-").map((word) => TAG_WORDS.get(word) ?? word);
+  const first = words[0] ?? "";
+  // A name such as "JavaScript" already has its capitals.
+  const start = first === first.toLowerCase() ? first.charAt(0).toUpperCase() + first.slice(1) : first;
+  return [start, ...words.slice(1)].join(" ");
 }
+
+/**
+ * Cuts `text` with an ellipsis so that it fits in `limit` characters. The
+ * cut falls between words, unless the first word alone is too long.
+ */
+export function clip(text: string, limit: number): string {
+  if (text.length <= limit) return text;
+  const cut = text.slice(0, limit - 1);
+  const lastSpace = cut.lastIndexOf(" ");
+  // When the cut falls inside a word, that word goes too.
+  const inWord = text.charAt(limit - 1) !== " " && lastSpace > 0;
+  return `${(inWord ? cut.slice(0, lastSpace) : cut).replace(/[\s,;:.]+$/, "")}…`;
+}
+
+/** The heading over the summary that opens every post. */
+export const SUMMARY_HEADING = "In short";
 
 const WORDS_PER_MINUTE = 220;
 
+export function wordCount(text: string): number {
+  return text.trim().split(/\s+/).filter(Boolean).length;
+}
+
 /** Minutes to read `text`, never less than one. */
 export function readingTime(text: string): number {
-  const words = text.trim().split(/\s+/).filter(Boolean).length;
-  return Math.max(1, Math.round(words / WORDS_PER_MINUTE));
+  return Math.max(1, Math.round(wordCount(text) / WORDS_PER_MINUTE));
 }
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" });

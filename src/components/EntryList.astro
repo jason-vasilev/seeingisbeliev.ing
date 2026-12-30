@@ -48,7 +48,13 @@ const Heading = `h${level}` as const;
           </div>
           <p class="entry-list__meta">
             {meta.map((item, i) =>
-              i === 0 && datetime ? <time datetime={datetime}>{item}</time> : <span>{item}</span>,
+              i === 0 && datetime ? (
+                <time class="entry-list__fact" datetime={datetime}>
+                  {item}
+                </time>
+              ) : (
+                <span class="entry-list__fact">{item}</span>
+              ),
             )}
           </p>
           <Icon name="arrow" class="entry-list__arrow" />
@@ -69,15 +75,14 @@ const Heading = `h${level}` as const;
   .entry-list__item {
     position: relative;
     display: grid;
-    grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
     grid-template-areas:
-      "index body arrow"
-      ". meta meta";
+      "index body"
+      ". meta";
     align-items: start;
     gap: var(--space-2) var(--space-4);
     padding-block: var(--space-5);
     border-bottom: 1px solid var(--color-line);
-    transition: padding-inline-start var(--duration-base) var(--ease-out);
   }
 
   .entry-list__index {
@@ -110,38 +115,47 @@ const Heading = `h${level}` as const;
     content: "";
   }
 
-  /* Seen: a small eye beside the number of a row the reader has already
-     opened, looking at the title. It gives the visited state a shape, for
-     readers who cannot tell the plum from the ink.
-     The eye is always there. :visited may change colours only, so on a row
-     that was not opened the eye has the colour of the paper beneath it. */
+  /* Seen: the pair of eyes beside the number of a row the reader has
+     already opened, looking at the title. It gives the visited state a
+     shape, for readers who cannot tell the plum from the ink.
+     The eyes are always there. :visited may change colours only, so on a
+     row that was not opened they have the colour of the paper beneath.
+     The mask draws them: a ring and a pupil for each eye, with the pupil
+     pushed towards the title. */
   .entry-list__link::before {
+    --eye: 0.8rem;
+    --ring: radial-gradient(
+      circle closest-side,
+      transparent 78%,
+      #000 82% 97%,
+      transparent
+    );
+    --pupil: radial-gradient(circle closest-side, #000 90%, transparent);
+
     position: absolute;
     /* Under the number, in the empty corner of the grid. */
     inset-block-start: calc(var(--space-5) + 2rem);
-    inset-inline-start: 0.1rem;
-    box-sizing: border-box;
-    width: 0.9rem;
-    height: 0.9rem;
-    /* The pupil is the content box, pushed towards the title. */
-    padding: 0.2rem 0.1rem 0.2rem 0.34rem;
-    border: 0.09rem solid var(--entry-list-surface, var(--color-paper));
-    border-radius: 50%;
-    background-color: var(--entry-list-surface, var(--color-paper));
-    background-clip: content-box;
+    inset-inline-start: 0;
+    width: calc(var(--eye) * 2.15);
+    height: var(--eye);
+    background-color: var(--color-paper);
+    mask-image: var(--pupil), var(--pupil), var(--ring), var(--ring);
+    mask-repeat: no-repeat;
+    mask-size:
+      calc(var(--eye) * 0.42) calc(var(--eye) * 0.42),
+      calc(var(--eye) * 0.42) calc(var(--eye) * 0.42),
+      var(--eye) var(--eye),
+      var(--eye) var(--eye);
+    mask-position:
+      calc(var(--eye) * 0.44) 50%,
+      calc(var(--eye) * 1.59) 50%,
+      0 0,
+      100% 0;
     content: "";
-    transition: opacity var(--duration-fast) ease;
   }
 
   .entry-list__link:visited::before {
-    border-color: var(--color-visited);
     background-color: var(--color-visited);
-  }
-
-  /* The row slides aside when it is pointed at; the eye steps out of the way. */
-  .entry-list__item:hover .entry-list__link::before,
-  .entry-list__item:focus-within .entry-list__link::before {
-    opacity: 0;
   }
 
   /* Forced colours and print replace the paper, so the unseen eye would
@@ -167,26 +181,17 @@ const Heading = `h${level}` as const;
     font-size: var(--text-sm);
   }
 
-  .entry-list__meta > :not(:first-child)::before {
-    margin-right: var(--space-4);
-    content: "/";
-    opacity: 0.5;
-  }
-
+  /* The arrow answers a pointer, so it is for wide screens only. On a
+     narrow screen it would never show and would still take room. */
   .entry-list__arrow {
+    display: none;
     grid-area: arrow;
-    margin-top: 0.55em;
     color: var(--color-accent);
     opacity: 0;
     transform: translateX(-0.5rem);
     transition:
       opacity var(--duration-fast) ease,
       transform var(--duration-base) var(--ease-out);
-  }
-
-  .entry-list__item:hover,
-  .entry-list__item:focus-within {
-    padding-inline-start: var(--space-3);
   }
 
   .entry-list__item:hover .entry-list__arrow,
@@ -210,18 +215,32 @@ const Heading = `h${level}` as const;
 
     .entry-list__meta {
       justify-content: flex-end;
-      text-align: right;
+      text-align: end;
     }
 
-    .entry-list__index,
-    .entry-list__arrow {
+    /* A slash parts the facts when they sit on one line. */
+    .entry-list__fact:not(:first-child)::before {
+      margin-inline-end: var(--space-4);
+      /* The second line keeps the slash out of what a screen reader says. An
+         older browser does not know that form and uses the first line. */
+      content: "/";
+      content: "/" / "";
+      opacity: 0.5;
+    }
+
+    .entry-list__index {
       padding-top: 0;
-      margin-top: 0;
     }
 
-    /* The number now sits on the title's baseline, so the eye goes lower. */
+    .entry-list__arrow {
+      display: block;
+    }
+
+    /* The number now sits on the title's baseline. The eyes go beside it,
+       on its line, where the wider column has room. */
     .entry-list__link::before {
-      inset-block-start: calc(var(--space-5) + 2.7rem);
+      inset-block-start: calc(var(--space-5) + var(--text-xl) * 0.62);
+      inset-inline-start: 1.7rem;
     }
   }
 

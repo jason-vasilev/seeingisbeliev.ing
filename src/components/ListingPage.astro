@@ -9,6 +9,7 @@ import Breadcrumbs from "./Breadcrumbs.astro";
 import EntryList from "./EntryList.astro";
 
 interface Props {
+  /** The heading. A page that needs markup in it fills the `title` slot. */
   title: string;
   lead: string;
   posts: Post[];
@@ -33,7 +34,9 @@ const isIndex = Astro.url.pathname === "/blog/";
 <div class="listing">
   <header class="listing__intro u-wrap">
     <Breadcrumbs crumbs={crumbs} />
-    <h1 class="listing__title">{title}</h1>
+    <h1 class="listing__title">
+      <slot name="title">{title}</slot>
+    </h1>
     <p class="listing__lead">{lead}</p>
   </header>
 
@@ -46,7 +49,11 @@ const isIndex = Astro.url.pathname === "/blog/";
           aria-current={isIndex ? "page" : undefined}
         >
           All
-          <span class="listing__count">{allPosts.length}</span>
+          <span class="listing__count">
+            <span class="u-visually-hidden">, </span>
+            {allPosts.length}
+            <span class="u-visually-hidden"> posts</span>
+          </span>
         </a>
       </li>
       {
@@ -58,7 +65,11 @@ const isIndex = Astro.url.pathname === "/blog/";
               aria-current={slug === currentCategory ? "page" : undefined}
             >
               {name}
-              <span class="listing__count">{count}</span>
+              <span class="listing__count">
+                <span class="u-visually-hidden">, </span>
+                {count}
+                <span class="u-visually-hidden">{count === 1 ? " post" : " posts"}</span>
+              </span>
             </a>
           </li>
         ))
@@ -73,22 +84,18 @@ const isIndex = Astro.url.pathname === "/blog/";
   {
     pagination && pagination.last > 1 && (
       <nav class="listing__pagination u-wrap" aria-label="Pages">
-        {pagination.previous ? (
-          <a class="listing__page-link" href={pagination.previous} rel="prev">
+        {pagination.previous && (
+          <a class="listing__page-link listing__page-link--newer" href={pagination.previous} rel="prev">
             Newer posts
           </a>
-        ) : (
-          <span />
         )}
         <p class="listing__page-count">
           Page {pagination.current} of {pagination.last}
         </p>
-        {pagination.next ? (
-          <a class="listing__page-link" href={pagination.next} rel="next">
+        {pagination.next && (
+          <a class="listing__page-link listing__page-link--older" href={pagination.next} rel="next">
             Older posts
           </a>
-        ) : (
-          <span />
         )}
       </nav>
     )
@@ -100,6 +107,8 @@ const isIndex = Astro.url.pathname === "/blog/";
 <style>
   .listing__intro {
     display: grid;
+    /* minmax(0, …) lets a one-word title break instead of widening the page. */
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
     padding-block: var(--space-5) var(--space-6);
   }
@@ -130,7 +139,8 @@ const isIndex = Astro.url.pathname === "/blog/";
     display: inline-flex;
     align-items: baseline;
     gap: 0.4em;
-    min-height: 2.75rem;
+    min-width: var(--target-min);
+    min-height: var(--target-min);
     padding-top: var(--space-3);
     font-size: var(--text-sm);
     font-weight: 500;
@@ -160,18 +170,27 @@ const isIndex = Astro.url.pathname === "/blog/";
     padding-top: var(--space-6);
   }
 
-  .listing__pagination > :last-child {
-    justify-self: end;
-  }
-
   .listing__page-link {
     display: inline-flex;
     align-items: center;
-    min-height: 2.75rem;
+    min-height: var(--target-min);
     font-weight: 500;
   }
 
+  /* Each part has its own column, so the count stays in the middle on the
+     first and the last page, where one link is missing. */
+  .listing__page-link--newer {
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  .listing__page-link--older {
+    grid-column: 3;
+    justify-self: end;
+  }
+
   .listing__page-count {
+    grid-column: 2;
     color: var(--color-muted);
     font-size: var(--text-sm);
   }

@@ -109,3 +109,37 @@ test("the feed lists every post with an absolute link", async ({ request }) => {
   for (const link of links) expect(link).toMatch(/^https:\/\//);
   expect(links.map((link) => new URL(link).pathname).toSorted()).toEqual(posts.toSorted());
 });
+
+/** The first post whose cover is a drawing: only a drawing has a dark file. */
+async function postWithDrawnCover(page: Page): Promise<string> {
+  for (const path of posts) {
+    await page.goto(path);
+    if ((await page.locator(".post__cover source[media]").count()) > 0) return path;
+  }
+  throw new Error("No post shows a drawn cover.");
+}
+
+test.describe("in dark mode", () => {
+  test.use({ colorScheme: "dark" });
+
+  test("a drawn cover comes on dark paper", async ({ page }) => {
+    await postWithDrawnCover(page);
+    const cover = page.locator(".post__cover img");
+    await expect.poll(() => cover.evaluate((image: HTMLImageElement) => image.currentSrc)).toContain("-dark.");
+  });
+});
+
+test("in light mode a drawn cover comes on light paper", async ({ page }) => {
+  await postWithDrawnCover(page);
+  const source = await page.locator(".post__cover img").evaluate((image: HTMLImageElement) => image.currentSrc);
+  expect(source).not.toContain("-dark.");
+});
+
+test("llms.txt lists every post with an absolute link", async ({ request }) => {
+  const text = await (await request.get("/llms.txt")).text();
+  expect(text).toMatch(/^# \S/);
+  const links = [...text.matchAll(/\]\((https:\/\/[^)]+)\)/g)].map((match) => new URL(match[1]!).pathname);
+  for (const post of posts) expect(links, post).toContain(post);
+  // Nothing in it points at a page that was not built.
+  for (const link of links.filter((path) => path.endsWith("/"))) expect(pages, link).toContain(link);
+});

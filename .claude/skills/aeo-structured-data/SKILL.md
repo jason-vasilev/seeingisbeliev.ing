@@ -20,14 +20,15 @@ Ids are absolute URLs built from `Astro.site`. The same id means the same thing 
 | Node | `@id` | On which pages |
 | --- | --- | --- |
 | `WebSite` | `{site}/#website` | all |
-| `Person` (the author) | `{site}/#person` | all, short form; full form on home and about |
+| `Person` (the author) | `{site}/#person` | all, short form (name and profiles); a page adds the role, the city or the full profile only when it shows them |
 | `WebPage` | `{page}#webpage` | all, except where a subtype below replaces it |
 | `ProfilePage` | `{page}#webpage` | about |
-| `Blog` | `{site}/blog/#blog` | blog index, and by reference from posts |
+| `Blog` | `{site}/blog/#blog` | blog index in full; each post in a short form |
 | `BlogPosting` | `{page}#article` | each post |
 | `BreadcrumbList` | `{page}#breadcrumb` | every page below the home page |
 | `CollectionPage` | `{page}#webpage` | category and tag pages, projects index |
-| `SoftwareSourceCode` or `CreativeWork` | `{site}/projects/#{project-id}` | projects page |
+| `SoftwareSourceCode` or `CreativeWork` | `{site}/projects/#{project-id}` | projects page in full; the project's case study in a short form |
+| `ItemList` | `{page}#list` | every page that lists posts or projects; the page's `mainEntity` points at it |
 | `FAQPage` | `{page}#faq` | only a page that visibly shows questions with answers |
 
 Nodes point at each other by id: `"author": { "@id": "{site}/#person" }`. Do not repeat the whole person inside every post.
@@ -59,7 +60,7 @@ export function blogPosting(site: URL, post: PostInput): SchemaNode {
     description: post.description,
     ...(post.summary && { abstract: post.summary }),
     datePublished: isoDate(post.date),
-    ...(post.updated && { dateModified: isoDate(post.updated) }),
+    dateModified: isoDate(post.updated ?? post.date),
     // `cover` is the built image: its URL from astro:assets, and its size.
     ...(post.cover && {
       image: {
@@ -71,7 +72,7 @@ export function blogPosting(site: URL, post: PostInput): SchemaNode {
     }),
     author: { "@id": ids(site).person },
     publisher: { "@id": ids(site).person },
-    inLanguage: "en",
+    inLanguage: SITE.locale,
   };
 }
 
@@ -79,20 +80,7 @@ export function blogPosting(site: URL, post: PostInput): SchemaNode {
 export const serialize = (value: unknown) => JSON.stringify(value).replaceAll("<", "\\u003c");
 ```
 
-```astro
----
-// src/components/JsonLd.astro
-import { serialize, type SchemaNode } from "../lib/schema";
-
-interface Props {
-  graph: SchemaNode[];
-}
-
-const json = serialize({ "@context": "https://schema.org", "@graph": Astro.props.graph });
----
-
-<script type="application/ld+json" set:html={json} />
-```
+A page builds its graph with `graph(...)` from `src/lib/schema.ts` and passes it to the layout as `schema`. `src/layouts/BaseLayout.astro` writes the one `<script type="application/ld+json">` and escapes `<`. There is no separate component for it.
 
 - `PostInput` is the part of the frontmatter the helper needs (`id`, `title`, `description`, `date`, and the optional fields). `isoDate` returns `YYYY-MM-DD`.
 - Helpers take plain data and return plain objects, so Vitest can test them.
@@ -149,8 +137,12 @@ Every page has: a unique `<title>`, a `<meta name="description">` of about 120 t
 ## Freshness
 
 - `date` never changes after publication. `updated` changes only when the content changed in substance: a corrected fact, a new section, a new version. A typo fix or a rebuild is not an update.
-- The visible "updated" date and `dateModified` always agree. If a post has no `updated`, leave `dateModified` out.
-- The sitemap `lastmod` follows the same value.
+- The visible "updated" date and `dateModified` always agree. A post with no `updated` gives its publication date as `dateModified`: the value is true, and Google asks for the property.
+- The sitemap `lastmod` of a post follows the same value. `astro.config.mjs` reads it from the built page (`src/lib/sitemap.ts`). Other pages make no claim.
+- A page with `noindex` stays out of the sitemap by the same reading. Today that is the 404 page and each tag page with one post, which repeats one row of the blog index. `tests/e2e/links.spec.ts` names these and fails if any other page is hidden.
+- The Person node holds only the name and the profiles by default. A page adds the role, the city or the full profile only when it shows them (`personNode` in `src/lib/schema.ts`). A post shows a byline, so it adds the role.
+- A reference to a node on another page is checked: `tests/e2e/schema.spec.ts` reads that page and fails if the id is not there. A post also carries a short Blog node and, for a case study, a short project node, so one page can be read alone.
+- A tag's label comes from `tagLabel` in `src/lib/posts.ts`. Add a word to `TAG_WORDS` there when a new tag holds a name with capitals, such as an acronym. Labels, not slugs, go into `keywords`, `article:tag` and the feed.
 
 ## Crawler-facing files
 
@@ -159,7 +151,7 @@ Every page has: a unique `<title>`, a `<meta name="description">` of about 120 t
 | `/robots.txt` | Built by `src/pages/robots.txt.ts` from `SITE.launched` in `src/consts.ts`; the text is in `src/lib/robots.ts`. Do not add a `public/robots.txt`: the site would then have two sources for one URL. Blocks everything until launch. At launch: `User-agent: *`, `Allow: /`, and a `Sitemap:` line. Add a named group only for a deliberate exception, such as opting out of model training. Search crawlers, user-triggered fetchers and training crawlers have different names; a named group replaces the `*` rules for that crawler. |
 | Sitemap | From `@astrojs/sitemap`. Holds only public, canonical pages. No drafts, no 404. |
 | `/rss.xml` | Every published post, with title, description, date and absolute link. |
-| `/llms.txt` | Optional. A short Markdown index: site name, one paragraph on who and what, then links to the main pages and best posts with one line each. It is an experimental proposal, not a standard, and no engine has confirmed that it uses it. It costs little; do not reorganise content for it. |
+| `/llms.txt` | Built by `src/pages/llms.txt.ts` from the site's own facts and the posts. Optional. A short Markdown index: site name, one paragraph on who and what, then links to the main pages and best posts with one line each. It is an experimental proposal, not a standard, and no engine has confirmed that it uses it. It costs little; do not reorganise content for it. |
 
 ## Validate
 

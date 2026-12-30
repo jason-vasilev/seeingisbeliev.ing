@@ -16,6 +16,8 @@ const { tags, label } = Astro.props;
     tags.map(({ tag, count }) => (
       <li>
         <a class="tag-list__link" href={tagUrl(tag)}>
+          {/* A tag and a category can share a name; this tells their links apart. */}
+          <span class="u-visually-hidden">Tag: </span>
           <span aria-hidden="true">#</span>
           {tagLabel(tag)}
           {count !== undefined && (
@@ -45,7 +47,7 @@ const { tags, label } = Astro.props;
     display: inline-flex;
     align-items: center;
     gap: 0.2em;
-    min-height: 2.75rem;
+    min-height: var(--target-min);
     padding-inline: var(--space-3);
     border: 1px solid var(--color-muted);
     font-size: var(--text-sm);
@@ -62,7 +64,7 @@ const { tags, label } = Astro.props;
   }
 
   .tag-list__count {
-    margin-left: 0.35em;
+    margin-inline-start: 0.35em;
     color: var(--color-muted);
     font-variant-numeric: tabular-nums;
   }

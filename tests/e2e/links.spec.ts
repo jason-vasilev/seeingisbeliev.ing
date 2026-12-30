@@ -70,13 +70,46 @@ test("every page can be reached from the home page", async ({ page }) => {
   expect(orphans).toEqual([]);
 });
 
-test("the sitemap lists every page except the 404 page", async ({ request }) => {
+test("only the 404 page and tag pages with one post stay out of search results, and out of the sitemap", async ({ request }) => {
+  const hidden: string[] = [];
+  for (const path of pages) {
+    const html = await (await request.get(path)).text();
+    const noindex = /<meta name="robots" content="[^"]*noindex/.test(html);
+    if (noindex) hidden.push(path);
+    // A tag page that lists one post repeats one row of the blog index.
+    const thinTag = path.startsWith("/blog/tag/") && html.split('class="entry-list__item"').length === 2;
+    expect(noindex, `${path} ${thinTag ? "must" : "must not"} be hidden`).toBe(path === "/404.html" || thinTag);
+  }
+
   const index = await (await request.get("/sitemap-index.xml")).text();
   const files = [...index.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]!).pathname);
-  const listed = new Set<string>();
+  const listed = new Map<string, string | undefined>();
   for (const file of files) {
     const xml = await (await request.get(file)).text();
-    for (const match of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) listed.add(new URL(match[1]!).pathname);
+    for (const [, loc, rest] of xml.matchAll(/<url><loc>([^<]+)<\/loc>(.*?)<\/url>/g)) {
+      listed.set(new URL(loc!).pathname, /<lastmod>([^<]+)<\/lastmod>/.exec(rest!)?.[1]);
+    }
   }
-  expect([...listed].toSorted()).toEqual(pages.filter((path) => path !== "/404.html").toSorted());
+  expect([...listed.keys()].toSorted()).toEqual(pages.filter((path) => !hidden.includes(path)).toSorted());
+
+  // A post says when it last changed; the other pages make no claim.
+  for (const [path, lastmod] of listed) {
+    const isPost = /^\/blog\/(?!page\/|category\/|tag\/)[^/]+\/$/.test(path);
+    if (isPost) expect(lastmod, `${path} has a date`).toMatch(/^\d{4}-\d{2}-\d{2}/);
+    else expect(lastmod, `${path} has no date`).toBeUndefined();
+  }
+});
+
+test("every link to another site hides where the reader came from", async ({ page }) => {
+  for (const path of pages) {
+    await page.goto(path);
+    // Every link, as the browser resolves it: "//other.example" counts too.
+    const bare = await page.locator("a[href]").evaluateAll((links: HTMLAnchorElement[]) =>
+      links
+        .filter((link) => link.protocol.startsWith("http") && link.origin !== location.origin)
+        .filter((link) => !["noopener", "noreferrer"].every((word) => link.relList.contains(word)))
+        .map((link) => link.getAttribute("href")),
+    );
+    expect(bare, `${path}: links without rel="noopener noreferrer"`).toEqual([]);
+  }
 });

@@ -27,7 +27,7 @@ draft: true
 
 | Field | Rule |
 | --- | --- |
-| `title` | Sentence case. Under 60 characters. Says what the post is about; no pun that hides the topic. It becomes the `<h1>` and the `<title>`. |
+| `title` | Sentence case. Under 60 characters; a title that would pass 60 with the site name after it goes into `<title>` without that name. Says what the post is about; no pun that hides the topic. It becomes the `<h1>` and the `<title>`. |
 | `description` | One or two sentences, 120 to 160 characters. It is the meta description and the text in post lists. It states the answer or the promise, not "In this post I". |
 | `date` | Publication date, `YYYY-MM-DD`. Never changes. |
 | `updated` | Only when the content changed in substance. Not for a typo. |

@@ -32,6 +32,11 @@
      purple for "visited". At least 4.5:1 on paper and raised, and 3:1
      against the ink, so the two states differ in lightness as well as hue. */
   --color-visited: light-dark(#875298, #a86bc7);
+  /* Code. Each is at least 4.5:1 on raised, where code blocks sit. None is
+     a purple: that hue means "visited" on this site. */
+  --color-code-string: light-dark(#1f6b47, #8fd4a8);
+  --color-code-name: light-dark(#1d4f9e, #8ab4ff);
+  --color-code-value: light-dark(#7d5200, #e3b964);
   --color-eye-white: light-dark(#ffffff, #f0eadc);
   --color-eye-ink: light-dark(#17150f, #12110e);
 
@@ -70,6 +75,9 @@
   --page-max: 84rem;
   --page-gutter: clamp(1.25rem, 0.5rem + 3.5vw, 3.5rem);
   --prose-width: 42rem;
+  --header-height: 4.5rem;
+  /* The smallest side of a link in a menu, a trail or a row of icons: 44px. */
+  --target-min: 2.75rem;
 
   /* Motion */
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -88,6 +96,16 @@ html {
   scrollbar-gutter: stable;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* The header stays at the top of the window. Whatever the browser scrolls
+     to, a focused link or the target of an in-page link, must stop below it. */
+  scroll-padding-top: calc(var(--header-height) + var(--space-6));
+}
+
+/* In a low window the header scrolls away with the page (SiteHeader.astro). */
+@media (height < 30rem) {
+  html {
+    scroll-padding-top: var(--space-5);
+  }
 }
 
 body {
@@ -110,8 +128,10 @@ h4 {
   line-height: var(--leading-heading);
   letter-spacing: -0.015em;
   text-wrap: balance;
-  /* A word longer than the line breaks instead of widening the page. */
-  overflow-wrap: break-word;
+  /* A word longer than the line breaks instead of widening the page.
+     `anywhere`, not `break-word`: only this value also lets a grid or
+     fit-content box shrink below the width of the word. */
+  overflow-wrap: anywhere;
 }
 
 p,
@@ -165,11 +185,6 @@ main a:visited:not(nav a):hover {
    the whole page would only be noise. Reading goes on from its start. */
 main:focus-visible {
   outline: none;
-}
-
-/* The fixed header must not cover the target of an in-page link. */
-:target {
-  scroll-margin-top: var(--space-7);
 }
 
 img,

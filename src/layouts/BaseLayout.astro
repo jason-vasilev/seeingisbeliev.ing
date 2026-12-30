@@ -2,7 +2,7 @@
 import { Font } from "astro:assets";
 import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
-import { PERSON, SITE } from "../consts";
+import { CONTACT_LINKS, PERSON, SITE } from "../consts";
 import "../styles/global.css";
 
 interface Props {
@@ -10,8 +10,8 @@ interface Props {
   title?: string;
   description?: string;
   type?: "website" | "article" | "profile";
-  /** Absolute or root-relative URL of the image for link previews. */
-  image?: string;
+  /** The image for link previews: its root-relative URL, size and alt text. */
+  image?: { src: string; width: number; height: number; alt: string };
   /** JSON-LD nodes for this page. See src/lib/schema.ts. */
   schema?: object;
   /** Keeps a page out of search results, for example the 404 page. */
@@ -22,14 +22,24 @@ const {
   title,
   description = SITE.description,
   type = "website",
-  image = "/social-card.png",
+  image = {
+    src: "/social-card.png",
+    width: 1200,
+    height: 630,
+    alt: `Two round eyes with red irises on paper: the mark of ${SITE.name}.`,
+  },
   schema,
   noindex = false,
 } = Astro.props;
 
-const pageTitle = title ? `${title} | ${SITE.name}` : `${PERSON.name} | ${SITE.name}`;
+// Search results cut a title at about 60 characters. A long title goes
+// without the site name, so that its own words are the ones that show.
+const TITLE_LIMIT = 60;
+const withSiteName = `${title || PERSON.name} | ${SITE.name}`;
+const pageTitle = title && withSiteName.length > TITLE_LIMIT ? title : withSiteName;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const imageUrl = new URL(image, Astro.site);
+const imageUrl = new URL(image.src, Astro.site);
+const xHandle = CONTACT_LINKS.find(({ icon }) => icon === "x")?.handle;
 // "<" is escaped so that no text in the data can close the script element.
 const schemaJson = schema ? JSON.stringify(schema).replaceAll("<", "\\u003c") : undefined;
 ---
@@ -49,18 +59,23 @@ const schemaJson = schema ? JSON.stringify(schema).replaceAll("<", "\\u003c") : 
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="alternate" type="application/rss+xml" title={`${SITE.name} blog`} href="/rss.xml" />
     <meta name="color-scheme" content="light dark" />
+    {/* The paper colours of global.css. A meta tag cannot read a CSS variable. */}
     <meta name="theme-color" content="#f5f0e6" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#12110e" media="(prefers-color-scheme: dark)" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta property="og:type" content={type} />
-    <meta property="og:title" content={title ?? `${PERSON.name}, ${PERSON.role}`} />
+    <meta property="og:title" content={title || `${PERSON.name}, ${PERSON.role}`} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content={SITE.name} />
-    <meta property="og:locale" content="en_GB" />
+    <meta property="og:locale" content={SITE.locale.replace("-", "_")} />
     <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:width" content={String(image.width)} />
+    <meta property="og:image:height" content={String(image.height)} />
+    {image.alt && <meta property="og:image:alt" content={image.alt} />}
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:creator" content="@JasonVasilev" />
+    {image.alt && <meta name="twitter:image:alt" content={image.alt} />}
+    {xHandle && <meta name="twitter:creator" content={xHandle} />}
     <slot name="head" />
     {schemaJson && <script is:inline type="application/ld+json" set:html={schemaJson} />}
   </head>
@@ -74,9 +89,15 @@ const schemaJson = schema ? JSON.stringify(schema).replaceAll("<", "\\u003c") : 
     {
       /* GoatCounter's own count.js, served from this site (public/count.js)
          so that no script from another origin runs here. It reads the
-         address from the attribute and counts nothing on localhost. */
+         address from the attribute and counts nothing on localhost.
+         Built pages only: `npm run dev` shows drafts, and a draft opened
+         through a tunnel or a .local name would be counted. */
     }
-    <script is:inline async src="/count.js" data-goatcounter={SITE.counter}></script>
+    {
+      import.meta.env.PROD && (
+        <script is:inline async src="/count.js" data-goatcounter={SITE.counter} />
+      )
+    }
   </body>
 </html>
 
@@ -91,12 +112,6 @@ const schemaJson = schema ? JSON.stringify(schema).replaceAll("<", "\\u003c") : 
   .page__main {
     flex: 1;
     view-transition-name: page;
-  }
-
-  /* Focus moves here from the skip link; the outline would frame the
-     whole page and tell the reader nothing. */
-  .page__main:focus {
-    outline: none;
   }
 
   .page__skip-link {

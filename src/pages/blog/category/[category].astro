@@ -4,7 +4,7 @@ import ListingPage from "../../../components/ListingPage.astro";
 import { categoryUrl, getPosts, postUrl } from "../../../content";
 import { CATEGORIES } from "../../../data/categories";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
-import { breadcrumbNode, graph, itemListNode, webPageNode } from "../../../lib/schema";
+import { breadcrumbNode, graph, itemListNode, listId, webPageNode } from "../../../lib/schema";
 
 // Only categories with posts get a page; an empty page helps nobody.
 export const getStaticPaths = (async () => {
@@ -34,7 +34,8 @@ const schema = graph(
     name: title,
     description: category.description,
     type: "CollectionPage",
-    crumbs,
+    mainEntity: listId(path),
+    breadcrumb: true,
   }),
   breadcrumbNode(path, crumbs),
   itemListNode(
