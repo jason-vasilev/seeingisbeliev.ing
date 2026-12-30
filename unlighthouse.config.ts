@@ -26,7 +26,9 @@ export default defineUnlighthouseConfig({
   },
   scanner: {
     device: "mobile",
-    // The median of three runs keeps one noisy run from failing the build.
+    // The median of three runs keeps one noisy run from failing a page.
+    // scripts/lighthouse.mjs asks for one run when it scans the whole site,
+    // and uses these three for a page that failed and for a page you name.
     samples: 3,
     // The script passes the list of pages, so nothing is sampled or crawled.
     dynamicSampling: false,
