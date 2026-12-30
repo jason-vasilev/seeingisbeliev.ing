@@ -1,0 +1,155 @@
+---
+// The mark of the site: a pair of eyes that follow the pointer.
+// They are decoration. The element that holds them carries the name.
+interface Props {
+  /** `logo` is small and plain. `hero` adds the coloured iris. */
+  variant?: "logo" | "hero";
+  /** `closed` is for pages with nothing to see, such as the 404 page. */
+  state?: "open" | "closed";
+  class?: string;
+}
+
+const { variant = "logo", state = "open", class: className } = Astro.props;
+const centres = [50, 154];
+---
+
+<svg
+  class:list={["eyes", `eyes--${variant}`, `eyes--${state}`, className]}
+  viewBox="0 0 204 100"
+  aria-hidden="true"
+  focusable="false"
+>
+  {
+    centres.map((cx) => (
+      <g class="eyes__eye" data-eye={state === "open" ? "" : undefined}>
+        <circle class="eyes__white" cx={cx} cy="50" r="45" />
+        <g class="eyes__pupil">
+          <circle class="eyes__iris" cx={cx} cy="50" r="22" />
+          <circle class="eyes__dot" cx={cx} cy="50" r="11" />
+          <circle class="eyes__glint" cx={cx + 7} cy="42" r="4.5" />
+        </g>
+      </g>
+    ))
+  }
+</svg>
+
+<script src="../scripts/eyes.ts"></script>
+
+<style>
+  .eyes {
+    /* How far a pupil may travel from the centre, in SVG units. */
+    --eyes-reach: 17px;
+
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .eyes__eye {
+    /* Resting look: toward the text, which sits below and to the right. */
+    --look-x: 0.3;
+    --look-y: 0.35;
+
+    transform-box: fill-box;
+    transform-origin: center;
+    animation:
+      eyes-blink 7s infinite,
+      eyes-wander 16s ease-in-out infinite;
+  }
+
+  /* The second eye blinks a moment late. Perfect unison looks mechanical. */
+  .eyes__eye:nth-child(2) {
+    animation-delay: 40ms, 0s;
+  }
+
+  .eyes__white {
+    fill: var(--color-eye-white);
+    stroke: var(--color-ink);
+    stroke-width: 6;
+  }
+
+  .eyes__pupil {
+    transform: translate(
+      calc(var(--look-x) * var(--eyes-reach)),
+      calc(var(--look-y) * var(--eyes-reach))
+    );
+    transition: transform 90ms ease-out;
+  }
+
+  .eyes__iris,
+  .eyes__dot {
+    fill: var(--color-eye-ink);
+  }
+
+  .eyes__glint {
+    fill: var(--color-eye-white);
+  }
+
+  .eyes--hero .eyes__iris {
+    fill: var(--color-accent);
+  }
+
+  .eyes--hero .eyes__white {
+    stroke-width: 4;
+  }
+
+  .eyes--closed .eyes__eye {
+    transform: scaleY(0.06);
+    animation: none;
+  }
+
+  /* Once the script follows a pointer, the idle wander must let go. */
+  :global([data-eyes="tracking"]) .eyes__eye {
+    animation: eyes-blink 7s infinite;
+  }
+
+  @keyframes eyes-blink {
+    0%,
+    95.5%,
+    100% {
+      transform: scaleY(1);
+    }
+
+    97.5% {
+      transform: scaleY(0.06);
+    }
+  }
+
+  /* Before a pointer arrives, and on touch screens, the eyes look around. */
+  @keyframes eyes-wander {
+    0%,
+    18%,
+    100% {
+      --look-x: 0.3;
+      --look-y: 0.35;
+    }
+
+    24%,
+    44% {
+      --look-x: -0.7;
+      --look-y: 0.1;
+    }
+
+    50%,
+    70% {
+      --look-x: 0.6;
+      --look-y: -0.45;
+    }
+
+    76%,
+    92% {
+      --look-x: 0;
+      --look-y: 0.7;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .eyes__eye {
+      animation: none;
+    }
+
+    .eyes__pupil {
+      transition: none;
+    }
+  }
+</style>

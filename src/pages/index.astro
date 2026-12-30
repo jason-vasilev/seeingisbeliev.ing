@@ -1,59 +1,209 @@
 ---
-import PostList from "../components/PostList.astro";
-import ProjectList from "../components/ProjectList.astro";
-import { SITE } from "../consts";
+import { Image } from "astro:assets";
+import portrait from "../assets/portrait.jpg";
+import EntryList, { type Entry } from "../components/EntryList.astro";
+import Eyes from "../components/Eyes.astro";
+import SectionHeading from "../components/SectionHeading.astro";
+import { PERSON } from "../consts";
 import { getPosts, getProjects } from "../content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
 const posts = (await getPosts()).slice(0, 5);
-const projects = await getProjects();
+const projects = (await getProjects()).slice(0, 5);
+
+const projectEntries: Entry[] = projects.map(({ data }) => ({
+  href: data.url,
+  title: data.title,
+  description: data.description,
+  meta: data.tags,
+}));
+
+const postEntries: Entry[] = posts.map(({ id, data }) => ({
+  href: `/blog/${id}/`,
+  title: data.title,
+  description: data.description,
+  meta: [data.date.toLocaleDateString("en-GB", { dateStyle: "medium" })],
+  datetime: data.date.toISOString(),
+  transitionName: `post-${id}`,
+}));
+
+const facts = [
+  { term: "Now", detail: `${PERSON.role} at ${PERSON.employer.name}` },
+  { term: "Focus", detail: "AEO, performance, accessibility" },
+  { term: "Based in", detail: PERSON.location },
+];
 ---
 
 <BaseLayout>
-  <div class="home">
-    <section class="home__intro">
-      <h1 class="home__title">{SITE.author}</h1>
-      <p class="home__lead">{SITE.intro}</p>
-    </section>
+  <section class="hero u-wrap" aria-labelledby="hero-title">
+    <h1 class="hero__title" id="hero-title">
+      <span class="hero__kicker u-label">{PERSON.name}, {PERSON.role}</span>
+      <span class="hero__motto">
+        <span class="hero__line">
+          Seeing is <span class="hero__eyes"><Eyes variant="hero" /></span>
+        </span>
+        <em class="hero__line">believing.</em>
+      </span>
+    </h1>
 
-    <section class="home__section" id="projects">
-      <h2 class="home__heading">Projects</h2>
-      <ProjectList projects={projects} />
-    </section>
+    <div class="hero__body">
+      <p class="hero__intro">{PERSON.intro}</p>
+      <a class="hero__more" href="/about/">More about me</a>
+    </div>
 
-    <section class="home__section">
-      <h2 class="home__heading">Latest posts</h2>
-      <PostList posts={posts} />
-      {posts.length > 0 && <a class="home__more" href="/blog/">All posts</a>}
-    </section>
-  </div>
+    <figure class="hero__portrait">
+      <Image
+        src={portrait}
+        alt="Jason Vasilev, a bald man with a dark beard, smiling at a desk in a red checked shirt."
+        widths={[240, 360, 480, 720]}
+        sizes="(width >= 56rem) 22rem, 12rem"
+        quality={70}
+        loading="eager"
+        fetchpriority="high"
+      />
+    </figure>
+
+    <dl class="hero__facts">
+      {
+        facts.map(({ term, detail }) => (
+          <div class="hero__fact">
+            <dt class="u-label">{term}</dt>
+            <dd>{detail}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section class="home-section u-wrap" aria-labelledby="projects-title">
+    <SectionHeading
+      label="Work"
+      title="Selected projects"
+      id="projects-title"
+      link={{ href: "/projects/", text: "All projects" }}
+    />
+    <EntryList entries={projectEntries} empty="Projects are on their way." />
+  </section>
+
+  <section class="home-section u-wrap" aria-labelledby="posts-title">
+    <SectionHeading
+      label="Blog"
+      title="Latest writing"
+      id="posts-title"
+      link={{ href: "/blog/", text: "All posts" }}
+    />
+    <EntryList entries={postEntries} empty="The first post is on its way." />
+  </section>
 </BaseLayout>
 
 <style>
-  .home__title {
-    margin: 0;
-    font-size: clamp(2.25rem, 8vw, 3.5rem);
-    letter-spacing: -0.03em;
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "title"
+      "portrait"
+      "body"
+      "facts";
+    gap: var(--space-6);
+    padding-block: var(--space-7) var(--space-8);
   }
 
-  .home__lead {
-    max-width: 34rem;
-    margin: 1rem 0 0;
-    color: var(--color-muted);
-    font-size: 1.25rem;
+  .hero__title {
+    grid-area: title;
   }
 
-  .home__section {
-    margin-top: 4rem;
+  .hero__kicker,
+  .hero__line {
+    display: block;
   }
 
-  .home__heading {
-    margin: 0 0 1rem;
-    font-size: 1.5rem;
+  .hero__kicker {
+    margin-bottom: var(--space-5);
   }
 
-  .home__more {
+  .hero__motto {
+    display: block;
+    font-size: var(--text-display);
+    letter-spacing: -0.035em;
+    line-height: var(--leading-tight);
+  }
+
+  /* The eyes sit in the headline like a word. */
+  .hero__eyes {
     display: inline-block;
-    margin-top: 0.5rem;
+    width: 1.75em;
+    margin-left: 0.08em;
+    vertical-align: -0.06em;
+  }
+
+  .hero__body {
+    grid-area: body;
+    display: grid;
+    justify-items: start;
+    gap: var(--space-5);
+    max-width: 40rem;
+  }
+
+  .hero__intro {
+    font-size: var(--text-lg);
+    line-height: 1.45;
+  }
+
+  .hero__more {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 500;
+  }
+
+  .hero__portrait {
+    grid-area: portrait;
+    width: 12rem;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--color-line);
+  }
+
+  .hero__portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .hero__facts {
+    grid-area: facts;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 0 var(--space-6);
+    border-top: 1px solid var(--color-ink);
+  }
+
+  .hero__fact {
+    display: grid;
+    gap: var(--space-1);
+    padding-block: var(--space-4);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .home-section {
+    padding-block: var(--space-8) 0;
+  }
+
+  @media (width >= 56rem) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr) 22rem;
+      grid-template-areas:
+        "title title"
+        "body portrait"
+        "facts facts";
+      align-items: end;
+      gap: var(--space-7) var(--space-8);
+    }
+
+    .hero__portrait {
+      width: 100%;
+    }
   }
 </style>

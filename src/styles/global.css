@@ -1,17 +1,76 @@
+/*
+ * Design tokens and base styles. Components style themselves with BEM
+ * classes in their own <style> tag and read the tokens below. The identity
+ * rules behind these values are in .claude/skills/brand-identity.
+ */
+
+/* Registered so the pupils can animate between two looks. */
+@property --look-x {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --look-y {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 :root {
   color-scheme: light dark;
 
-  --color-background: light-dark(#fbfaf7, #14161a);
-  --color-text: light-dark(#1c1e22, #e8e6e1);
-  --color-muted: light-dark(#5d616a, #a0a4ad);
-  --color-line: light-dark(#dedbd3, #30343b);
-  --color-accent: light-dark(#0b5d57, #6fd0c5);
+  /* Colour: paper, ink and one accent. Ratios against paper are in the
+     brand-identity skill; all text pairs pass WCAG AA. */
+  --color-paper: light-dark(#f5f0e6, #12110e);
+  --color-raised: light-dark(#fbf8f1, #1b1a16);
+  --color-ink: light-dark(#17150f, #f0eadc);
+  --color-muted: light-dark(#5c564a, #aaa293);
+  --color-line: light-dark(#d8d0c0, #37342d);
+  --color-accent: light-dark(#c2321a, #ff6a45);
+  --color-eye-white: light-dark(#ffffff, #f0eadc);
+  --color-eye-ink: light-dark(#17150f, #12110e);
 
-  --font-body: ui-sans-serif, system-ui, sans-serif;
+  /* Type */
+  --font-display: var(--font-baskerville), Baskerville, Georgia, serif;
+  --font-body: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-  --page-width: 44rem;
-  --page-gutter: 1.25rem;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: clamp(1.0625rem, 1.03rem + 0.15vw, 1.1875rem);
+  --text-lg: clamp(1.25rem, 1.15rem + 0.5vw, 1.625rem);
+  --text-xl: clamp(1.625rem, 1.35rem + 1.3vw, 2.625rem);
+  --text-2xl: clamp(2rem, 1.5rem + 3vw, 4.5rem);
+  /* Page titles. Small enough that one long word fits a 320px screen. */
+  --text-3xl: clamp(2.5rem, 1.3rem + 6vw, 7.5rem);
+  /* The motto on the home page, and nothing else. */
+  --text-display: clamp(3.25rem, 1.1rem + 10.5vw, 11.5rem);
+
+  --leading-tight: 1.04;
+  --leading-heading: 1.15;
+  --leading-body: 1.6;
+
+  /* Space: one scale for every gap, margin and padding. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: clamp(3.5rem, 2.5rem + 4vw, 6rem);
+  --space-9: clamp(5rem, 3rem + 9vw, 11rem);
+
+  /* Layout */
+  --page-max: 84rem;
+  --page-gutter: clamp(1.25rem, 0.5rem + 3.5vw, 3.5rem);
+  --prose-width: 42rem;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duration-fast: 150ms;
+  --duration-base: 300ms;
 }
 
 *,
@@ -20,37 +79,226 @@
   box-sizing: border-box;
 }
 
+html {
+  /* Stops the page from jumping sideways when a scrollbar appears. */
+  scrollbar-gutter: stable;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
-  background: var(--color-background);
-  color: var(--color-text);
+  background: var(--color-paper);
+  color: var(--color-ink);
   font-family: var(--font-body);
-  font-size: 1.0625rem;
-  line-height: 1.65;
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+  -webkit-font-smoothing: antialiased;
 }
 
 h1,
 h2,
-h3 {
-  line-height: 1.2;
+h3,
+h4 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: var(--leading-heading);
+  letter-spacing: -0.015em;
   text-wrap: balance;
+  /* A word longer than the line breaks instead of widening the page. */
+  overflow-wrap: break-word;
+}
+
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+blockquote {
+  margin: 0;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 a {
-  color: var(--color-accent);
-  text-underline-offset: 0.2em;
+  color: inherit;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.22em;
+  transition: color var(--duration-fast) ease;
 }
 
 a:hover {
-  text-decoration-thickness: 2px;
+  color: var(--color-accent);
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-ink);
   outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* The skip link moves focus to <main>, which is no control: a ring around
+   the whole page would only be noise. Reading goes on from its start. */
+main:focus-visible {
+  outline: none;
+}
+
+/* The fixed header must not cover the target of an in-page link. */
+:target {
+  scroll-margin-top: var(--space-7);
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
 }
 
 img {
-  max-width: 100%;
   height: auto;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-paper);
+}
+
+/* Utilities. Keep this list short; most styles belong to a component. */
+
+.u-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The small uppercase line that names a section or a field. */
+.u-label {
+  color: var(--color-muted);
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.u-wrap {
+  width: 100%;
+  max-width: calc(var(--page-max) + 2 * var(--page-gutter));
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
+}
+
+/*
+ * Page transitions. The browser animates between two documents; no script
+ * takes part. Browsers without support change page as they always have.
+ */
+
+@view-transition {
+  navigation: auto;
+}
+
+/* The header stays in place while the page under it changes. */
+::view-transition-group(site-header) {
+  z-index: 2;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-old(page) {
+  animation: vt-leave var(--duration-fast) ease-in both;
+}
+
+::view-transition-new(page) {
+  animation: vt-enter 420ms var(--ease-out) both;
+}
+
+/* A title glides from a list to the top of its own page. */
+::view-transition-group(*) {
+  animation-duration: 380ms;
+  animation-timing-function: var(--ease-out);
+}
+
+/* The logo blinks once: the old page's eyes close, the new page's open. */
+::view-transition-old(logo-eyes) {
+  animation: vt-eyes-close 380ms ease-in-out both;
+}
+
+::view-transition-new(logo-eyes) {
+  animation: vt-eyes-open 380ms ease-in-out both;
+}
+
+@keyframes vt-leave {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-enter {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
+@keyframes vt-eyes-close {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+
+  45% {
+    opacity: 1;
+    transform: scaleY(0.06);
+  }
+
+  46%,
+  100% {
+    opacity: 0;
+    transform: scaleY(0.06);
+  }
+}
+
+@keyframes vt-eyes-open {
+  0%,
+  45% {
+    opacity: 0;
+    transform: scaleY(0.06);
+  }
+
+  46% {
+    opacity: 1;
+    transform: scaleY(0.06);
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }
