@@ -1,0 +1,5 @@
+#!/bin/sh
+# Why: a commit message is published with the commit, and the pre-commit
+# hook reads only the files.
+
+exec sh "$(git rev-parse --show-toplevel)/scripts/check-secrets.sh" message "$1"

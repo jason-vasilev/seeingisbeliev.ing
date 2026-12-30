@@ -35,7 +35,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <body class="page">
     <a class="page__skip-link" href="#main">Skip to content</a>
     <SiteHeader />
-    <main class="page__main" id="main">
+    <main class="page__main" id="main" tabindex="-1">
       <slot />
     </main>
     <SiteFooter />

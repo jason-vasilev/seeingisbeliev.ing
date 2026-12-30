@@ -3,15 +3,4 @@
 # a later commit removes it, so we must catch it before the commit exists.
 # npm install turns this hook on (see "prepare" in package.json).
 
-if ! command -v gitleaks >/dev/null 2>&1; then
-  echo ".githooks/pre-commit: gitleaks is not installed, so the commit was stopped." >&2
-  echo "Install it with: brew install gitleaks" >&2
-  exit 1
-fi
-
-if ! gitleaks protect --staged --redact --verbose --no-banner; then
-  echo ".githooks/pre-commit: gitleaks failed or found a secret in your staged changes." >&2
-  echo "Remove the secret, stage the file again, then commit." >&2
-  echo "False alarm? Add an allowlist to .gitleaks.toml." >&2
-  exit 1
-fi
+exec sh "$(git rev-parse --show-toplevel)/scripts/check-secrets.sh" staged

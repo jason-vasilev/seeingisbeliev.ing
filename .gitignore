@@ -8,13 +8,38 @@ node_modules/
 # Logs
 npm-debug.log*
 
-# Secrets
+# Secrets. scripts/check-secrets.sh refuses these names too, in case one is
+# added with `git add -f`.
 .env
 .env.*
+.env-*
+*.env
 !.env.example
+.envrc
+.dev.vars
+*.pem
+*.key
+*.p12
+*.pfx
+*.ppk
+.npmrc
+.netrc
+
+# Local settings of coding agents: they can hold paths and allowed commands.
+.claude/settings.local.json
 
 # System and editor files
 .DS_Store
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Working material that must stay out of the public repository
+blog-topics/
+temp-skills/
+temp/
+
+# Test and audit reports
+.unlighthouse/
+playwright-report/
+test-results/

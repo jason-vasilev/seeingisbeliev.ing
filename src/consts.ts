@@ -1,4 +1,7 @@
 export const SITE = {
+  // Set to true at launch. It opens robots.txt to crawlers and makes the
+  // Lighthouse check require that pages can be crawled.
+  launched: false,
   name: "seeingisbeliev.ing",
   author: "Jason Vasilev",
   description: "Portfolio and tech blog of Yasen (Jason) Vasilev.",
