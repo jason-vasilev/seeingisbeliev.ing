@@ -11,5 +11,5 @@
   "env": {
     "builtin": true
   },
-  "ignorePatterns": ["dist/", ".astro/"]
+  "ignorePatterns": ["dist/", ".astro/", "public/count.js"]
 }

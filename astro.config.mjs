@@ -1,5 +1,9 @@
 import sitemap from "@astrojs/sitemap";
 import { defineConfig } from "astro/config";
+import { SITE } from "./src/consts";
+
+// The one outside address a page may talk to: where page views are counted.
+const counter = new URL(SITE.counter).origin;
 
 export default defineConfig({
   site: "https://www.seeingisbeliev.ing",
@@ -12,9 +16,11 @@ export default defineConfig({
       directives: [
         "default-src 'self'",
         "object-src 'none'",
-        "img-src 'self' data:",
+        // The counter sends a beacon (connect-src). When the browser refuses
+        // a beacon it falls back to a one-pixel image (img-src).
+        `img-src 'self' data: ${counter}`,
         "font-src 'self'",
-        "connect-src 'self'",
+        `connect-src 'self' ${counter}`,
         "manifest-src 'self'",
         "base-uri 'self'",
         "form-action 'none'",

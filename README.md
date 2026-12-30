@@ -42,6 +42,10 @@ Each pull request must pass four jobs in `.github/workflows/site.yml`:
 
 The pre-commit hook runs `scripts/check-secrets.sh staged`. It stops a commit that holds a secret, a file such as `.env` or a private key, or an image that still carries metadata (which can include a location). Remove the metadata with `node scripts/strip-image-metadata.mjs <file>`, then stage the file again. The script encodes the image again in place, so keep your original outside the repository. In an SVG, remove the `<metadata>` element and the editor attributes by hand. The commit-msg hook reads the commit message. The pre-push hook scans the whole history once more: every branch, tag and stash, with the commit messages.
 
+## Page counter
+
+[GoatCounter](https://www.goatcounter.com/) counts page views, without cookies. `public/count.js` is GoatCounter's own script, served from this site so that no script from another origin runs here. `SITE.counter` in `src/consts.ts` holds the address the counts go to, and the Content Security Policy allows that one address. Nothing is counted on localhost. To update the script, compare the new `https://gc.zgo.at/count.js` with the copy, replace it, and change the hash in `tests/unit/counter-script.test.ts`.
+
 ## Working with Claude Code
 
 `CLAUDE.md` holds the project rules. `.claude/agents/` holds seven subagents (code quality, performance, accessibility, design and UX, security, tests, AEO) and `.claude/skills/` the skills they load. Tasks that need you are in `TODO.md`.

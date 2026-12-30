@@ -22,7 +22,7 @@ The prompt says `audit` or `fix`. With no mode, audit: change nothing and report
    - any image not served as AVIF or WebP, without `width` and `height`, or larger than its displayed size needs;
    - images below the fold without `loading="lazy"` and `decoding="async"`; the LCP image must be eager with `fetchpriority="high"`;
    - render-blocking requests, unused CSS, scripts that run before first paint, fonts without preload or with layout shift;
-   - third-party requests. There must be none.
+   - requests to another origin. There must be none while the page loads. The one allowed afterwards is the page count that `public/count.js` sends to GoatCounter, and it is not sent from localhost.
 4. Source images belong in `src/assets/` and go through `astro:assets`. Nothing over 400 KB may be committed; downscale the source first with `sharp`, then strip metadata, which can hold location data: `node scripts/strip-image-metadata.mjs <file>`. The script encodes the file again in place, so the owner's original must exist somewhere else first. The commit hook refuses an image that still holds metadata.
 5. In `fix` mode, change one thing at a time and measure the pages it touches, by path: `npm run lighthouse -- /blog/a-post/`. Keep a change only if the numbers improve or stay equal and nothing else breaks. Run the full scan once more at the end.
 

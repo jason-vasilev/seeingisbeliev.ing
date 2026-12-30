@@ -12,9 +12,9 @@ const pages: string[] = sitePages();
 const POLICY = [
   "default-src 'self'",
   "object-src 'none'",
-  "img-src 'self' data:",
+  "img-src 'self' data: https://seeingisbelieving.goatcounter.com",
   "font-src 'self'",
-  "connect-src 'self'",
+  "connect-src 'self' https://seeingisbelieving.goatcounter.com",
   "manifest-src 'self'",
   "base-uri 'self'",
   "form-action 'none'",
@@ -26,6 +26,30 @@ test("the built site has pages to test", () => {
   expect(pages).toContain("/");
 });
 
+test("a page sends one count to the counter, and the policy lets it through", async ({ page }) => {
+  const problems: string[] = [];
+  // A count that the policy blocks shows up as a console error.
+  page.on("console", (message) => {
+    if (message.type() === "error") problems.push(message.text());
+  });
+  // The script counts nothing on localhost unless it is told to.
+  await page.addInitScript(() => {
+    (window as { goatcounter?: object }).goatcounter = { allow_local: true };
+  });
+  // The count is answered here, so the test sends nothing to the real counter.
+  const counts: URL[] = [];
+  await page.route("https://seeingisbelieving.goatcounter.com/**", async (route) => {
+    counts.push(new URL(route.request().url()));
+    await route.fulfill({ status: 200, body: "" });
+  });
+
+  await page.goto("/blog/");
+  await expect.poll(() => counts.length).toBe(1);
+  expect(counts[0]!.pathname).toBe("/count");
+  expect(counts[0]!.searchParams.get("p")).toBe("/blog/");
+  expect(problems).toEqual([]);
+});
+
 for (const path of pages) {
   test.describe(`page ${path}`, () => {
     test("has the parts every page needs", async ({ page, baseURL }) => {
@@ -35,7 +59,9 @@ for (const path of pages) {
         if (message.type() === "error") problems.push(message.text());
       });
       page.on("pageerror", (error) => problems.push(error.message));
-      // Every file a page loads comes from the site itself.
+      // Every file a page loads comes from the site itself. The page counter
+      // is the one thing that talks to another site, and it sends nothing
+      // from localhost.
       const outside: string[] = [];
       page.on("request", (request) => {
         const url = new URL(request.url());
@@ -62,6 +88,13 @@ for (const path of pages) {
         .map((directive) => directive.trim())
         .filter(Boolean);
       expect(directives.toSorted()).toEqual(POLICY.toSorted());
+
+      // The counter is the site's own copy of the script, told where to count.
+      const counter = page.locator("script[data-goatcounter]");
+      await expect(counter).toHaveCount(1);
+      await expect(counter).toHaveAttribute("src", "/count.js");
+      await expect(counter).toHaveAttribute("data-goatcounter", "https://seeingisbelieving.goatcounter.com/count");
+      expect(await page.evaluate(() => typeof (window as { goatcounter?: { count?: unknown } }).goatcounter?.count)).toBe("function");
 
       expect(outside, "requests to another site").toEqual([]);
       expect(problems).toEqual([]);

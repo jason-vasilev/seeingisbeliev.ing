@@ -26,7 +26,7 @@ Check any Astro API against the installed package, not memory: types are in `nod
 | `src/styles/global.css` | Design tokens, base element styles, a few `u-` utilities, page transition rules. |
 | `src/scripts/` | Client TypeScript modules. A component loads one with `<script src="../scripts/eyes.ts"></script>`. |
 | `src/assets/` | Images and font files that Astro must process. |
-| `public/` | Files copied as they are (`favicon.svg`). Nothing here is optimised. `robots.txt` is not here: `src/pages/robots.txt.ts` builds it from `SITE.launched`. |
+| `public/` | Files copied as they are (`favicon.svg`, and `count.js`, GoatCounter's page counter). Nothing here is optimised. `robots.txt` is not here: `src/pages/robots.txt.ts` builds it from `SITE.launched`. |
 
 ## Components
 

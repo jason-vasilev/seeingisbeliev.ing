@@ -30,4 +30,5 @@ Tasks that need the site owner. Remove a line when it is done.
 - [ ] Screenshots for project pages (only ones you have the right to show).
 - [ ] A social sharing image per post.
 - [ ] **Screen reader pass**: agents check the accessibility tree, not a real screen reader. Go through one page of each type with VoiceOver and Safari.
-- [ ] Decide on analytics. None is installed; any choice must work without cookies and pass the Content Security Policy.
+- [ ] **Page counter**: GoatCounter counts page views (`SITE.counter` in `src/consts.ts`). After the first deploy, open the GoatCounter dashboard and check that views arrive. To leave your own visits out, open the site once with `#toggle-goatcounter` at the end of the address.
+- [ ] Decide whether the site should say that it counts page views. GoatCounter sets no cookie and stores no personal data, so no consent banner is needed; a line in the footer or on the About page would still be fair to readers.

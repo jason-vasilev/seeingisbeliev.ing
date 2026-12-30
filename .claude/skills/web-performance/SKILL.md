@@ -23,7 +23,7 @@ These are the limits for one page. A page that breaks one needs a fix or a writt
 | JavaScript, all files | under 15 KB compressed. Article pages aim for 0. |
 | Font files | at most 2 preloaded, under 100 KB in total |
 | LCP image | under 150 KB at the size the phone downloads |
-| Third-party requests | 0 |
+| Requests to another origin while the page loads | 0 (the page count to GoatCounter is sent after load, and not from localhost) |
 
 ## Images
 
@@ -72,7 +72,7 @@ All content images go through `astro:assets`. See `astro-conventions` for the co
 - One listener per event type on `window` or `document`, marked `{ passive: true }` for pointer and scroll events.
 - Do the work inside `requestAnimationFrame`, at most once per frame. Read layout first, then write styles.
 - Start no work for visitors who will not see it: check `prefers-reduced-motion` and `(hover: hover) and (pointer: fine)` before you attach a pointer listener.
-- No analytics, embeds, web fonts or widgets from another origin.
+- No embeds, web fonts or widgets from another origin. The page counter (`public/count.js`, about 9 KB before compression, loaded `async`) is the one script the owner added for analytics; count it in the budget.
 - Astro's `prefetch` is on for all internal links (`prefetchAll: true`) with the `hover` strategy: it fetches a page when its link is hovered or focused. Count its script in the budget. Do not change the strategy to `load`, which fetches every link as soon as the page opens.
 
 ## Run Unlighthouse

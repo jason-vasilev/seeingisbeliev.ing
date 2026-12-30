@@ -14,7 +14,7 @@ The site is static files on GitHub Pages. There is no server code, no database, 
 | Secret pushed to a public repo | A token in a commit, a config file or a test | gitleaks in the pre-commit hook and in CI; `.env` ignored; rotate on leak |
 | Malicious or hijacked dependency | A new package, a compromised update, an install script | Lockfile, `npm ci`, Dependabot with a cooldown, review of every new dependency |
 | Workflow compromise | A mutable action tag, wide token permissions, untrusted pull request code | Actions pinned to a commit SHA, least permissions, no `pull_request_target` |
-| Script injection in a page | A third-party script, or unescaped content in `set:html` | No outside scripts, Content Security Policy, escaped JSON-LD |
+| Script injection in a page | A third-party script, or unescaped content in `set:html` | No scripts from another origin, Content Security Policy, escaped JSON-LD |
 | Private data in the build | Drafts, source maps, `.env`, photo metadata, notes | Audit of `dist/` in CI |
 | Leak to other sites through links | Referrer and opener on outbound links | `rel="noopener noreferrer"`, referrer policy |
 
@@ -29,9 +29,9 @@ security: {
     directives: [
       "default-src 'self'",
       "object-src 'none'",
-      "img-src 'self' data:",
+      `img-src 'self' data: ${counter}`,     // counter: the origin of SITE.counter
       "font-src 'self'",
-      "connect-src 'self'",
+      `connect-src 'self' ${counter}`,
       "manifest-src 'self'",
       "base-uri 'self'",
       "form-action 'none'",
@@ -80,7 +80,15 @@ A change to the policy may only make it stricter, unless the owner agrees to the
 
 ## No third-party resources
 
-No analytics, tag manager, font CDN, embed, widget or remote image. Self-host everything. If a third-party script is ever approved, pin it with Subresource Integrity and add its hash to the policy:
+No tag manager, font CDN, embed, widget or remote image. Self-host everything.
+
+One outside service is allowed, by the owner's decision: GoatCounter counts page views, without cookies.
+
+- The script is GoatCounter's `count.js`, copied to `public/count.js` and served from this site. No code from another origin runs on a page. `tests/unit/counter-script.test.ts` pins the copy by its hash, so a change to it is a decision.
+- `SITE.counter` holds the address the counts go to. The policy allows that origin in `connect-src` (the beacon) and `img-src` (the script's fallback), and nothing else. `tests/e2e/site.spec.ts` checks the whole policy and that a page load makes no request to another site.
+- Do not add a second service or widen those two directives without the owner's word.
+
+If a script from another origin is ever approved, pin it with Subresource Integrity and add its hash to the policy:
 
 ```html
 <script src="https://cdn.example.com/lib@1.2.3/lib.js"
