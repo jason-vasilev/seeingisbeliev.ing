@@ -1,70 +1,133 @@
 ---
-import { SITE } from "../consts";
+import { NAVIGATION, SITE } from "../consts";
+import Eyes from "./Eyes.astro";
 
-const links = [
-  { href: "/#projects", label: "Projects" },
-  { href: "/blog/", label: "Blog" },
-];
 const { pathname } = Astro.url;
 ---
 
 <header class="site-header">
-  <div class="site-header__inner">
-    <a class="site-header__name" href="/">{SITE.name}</a>
+  <div class="site-header__inner u-wrap">
+    <a class="site-header__logo" href="/" aria-current={pathname === "/" ? "page" : undefined}>
+      <span class="site-header__eyes"><Eyes /></span>
+      <span class="site-header__wordmark" translate="no">
+        <span class="u-visually-hidden">{SITE.name}, home</span>
+        <span aria-hidden="true">seeingisbeliev<span class="site-header__tld">.ing</span></span>
+      </span>
+    </a>
     <nav class="site-header__nav" aria-label="Main">
-      {
-        links.map(({ href, label }) => (
-          <a
-            class:list={[
-              "site-header__link",
-              { "site-header__link--active": pathname.startsWith(href) },
-            ]}
-            href={href}
-            aria-current={pathname === href ? "page" : undefined}
-          >
-            {label}
-          </a>
-        ))
-      }
+      <ul class="site-header__list" role="list">
+        {
+          NAVIGATION.map(({ href, label }) => (
+            <li>
+              <a
+                class="site-header__link"
+                href={href}
+                aria-current={
+                  pathname === href ? "page" : pathname.startsWith(href) ? "true" : undefined
+                }
+              >
+                {label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
     </nav>
   </div>
 </header>
 
 <style>
   .site-header {
-    border-bottom: 1px solid var(--color-line);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: color-mix(in srgb, var(--color-paper) 88%, transparent);
+    backdrop-filter: blur(10px);
+    view-transition-name: site-header;
   }
 
   .site-header__inner {
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
-    gap: 0.5rem 1.5rem;
-    max-width: calc(var(--page-width) + 2 * var(--page-gutter));
-    margin-inline: auto;
-    padding: 1.25rem var(--page-gutter);
+    gap: var(--space-4);
+    min-height: 4.5rem;
   }
 
-  .site-header__name {
-    color: var(--color-text);
-    font-family: var(--font-mono);
-    font-weight: 600;
+  .site-header__logo {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    /* A target at least 44px tall, whatever the size of the mark. */
+    min-height: 2.75rem;
     text-decoration: none;
   }
 
-  .site-header__nav {
+  .site-header__eyes {
+    width: 3rem;
+    view-transition-name: logo-eyes;
+  }
+
+  .site-header__wordmark {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-style: italic;
+    letter-spacing: -0.01em;
+    line-height: 1;
+  }
+
+  .site-header__tld {
+    color: var(--color-accent);
+  }
+
+  .site-header__list {
     display: flex;
-    gap: 1.25rem;
+    gap: clamp(var(--space-2), 2vw, var(--space-6));
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
   .site-header__link {
-    color: var(--color-muted);
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    letter-spacing: 0.02em;
     text-decoration: none;
   }
 
-  .site-header__link:hover,
-  .site-header__link--active {
-    color: var(--color-accent);
+  /* A dot under the current section: the pupil of the mark, reused. */
+  .site-header__link::after {
+    position: absolute;
+    bottom: 0.3rem;
+    left: 50%;
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 50%;
+    background: var(--color-accent);
+    content: "";
+    opacity: 0;
+    transform: translate(-50%, 0.25rem);
+    transition:
+      opacity var(--duration-fast) ease,
+      transform var(--duration-fast) var(--ease-out);
+  }
+
+  .site-header__link:hover::after,
+  .site-header__link[aria-current]::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  /* On narrow screens the eyes alone are the logo; the name stays for
+     screen readers. */
+  @media (width < 34rem) {
+    .site-header__wordmark > [aria-hidden] {
+      display: none;
+    }
   }
 </style>

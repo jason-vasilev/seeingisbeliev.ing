@@ -1,0 +1,65 @@
+---
+// The heading of a page section: a small label, the title, and an optional
+// link to the full list.
+import Icon from "./Icon.astro";
+
+interface Props {
+  label: string;
+  title: string;
+  id: string;
+  link?: { href: string; text: string };
+}
+
+const { label, title, id, link } = Astro.props;
+---
+
+<header class="section-heading">
+  <p class="section-heading__label u-label">{label}</p>
+  <h2 class="section-heading__title" id={id}>{title}</h2>
+  {
+    link && (
+      <a class="section-heading__link" href={link.href}>
+        {link.text}
+        <Icon name="arrow" />
+      </a>
+    )
+  }
+</header>
+
+<style>
+  .section-heading {
+    display: grid;
+    /* minmax(0, ...) lets a long title wrap instead of widening the grid. */
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--space-2) var(--space-5);
+    margin-bottom: var(--space-6);
+  }
+
+  .section-heading__label {
+    grid-column: 1 / -1;
+  }
+
+  .section-heading__title {
+    font-size: var(--text-2xl);
+    line-height: var(--leading-tight);
+  }
+
+  .section-heading__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 2.75rem;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .section-heading__link :global(.icon) {
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .section-heading__link:hover :global(.icon) {
+    transform: translateX(0.25rem);
+  }
+</style>

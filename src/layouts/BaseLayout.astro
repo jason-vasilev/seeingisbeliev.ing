@@ -1,36 +1,68 @@
 ---
+import { Font } from "astro:assets";
 import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
-import { SITE } from "../consts";
+import { PERSON, SITE } from "../consts";
 import "../styles/global.css";
 
 interface Props {
+  /** Page title without the site name. Leave out on the home page. */
   title?: string;
   description?: string;
-  type?: "website" | "article";
+  type?: "website" | "article" | "profile";
+  /** Absolute or root-relative URL of the image for link previews. */
+  image?: string;
+  /** JSON-LD nodes for this page. */
+  schema?: object;
+  /** Keeps a page out of search results, for example the 404 page. */
+  noindex?: boolean;
 }
 
-const { title, description = SITE.description, type = "website" } = Astro.props;
-const pageTitle = title ? `${title} | ${SITE.name}` : `${SITE.author} | ${SITE.name}`;
+const {
+  title,
+  description = SITE.description,
+  type = "website",
+  image = "/social-card.png",
+  schema,
+  noindex = false,
+} = Astro.props;
+
+const pageTitle = title ? `${title} | ${SITE.name}` : `${PERSON.name} | ${SITE.name}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const imageUrl = new URL(image, Astro.site);
+// "<" is escaped so that no text in the data can close the script element.
+const schemaJson = schema ? JSON.stringify(schema).replaceAll("<", "\\u003c") : undefined;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={SITE.locale}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <Font cssVariable="--font-baskerville" preload={[{ weight: 400, style: "normal" }]} />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
+    <meta name="author" content={PERSON.name} />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.name} blog`} href="/rss.xml" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f5f0e6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#12110e" media="(prefers-color-scheme: dark)" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta property="og:type" content={type} />
-    <meta property="og:title" content={title ?? SITE.author} />
+    <meta property="og:title" content={title ?? `${PERSON.name}, ${PERSON.role}`} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:image" content={imageUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:creator" content="@JasonVasilev" />
+    <slot name="head" />
+    {schemaJson && <script is:inline type="application/ld+json" set:html={schemaJson} />}
   </head>
   <body class="page">
     <a class="page__skip-link" href="#main">Skip to content</a>
@@ -53,24 +85,40 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     display: flex;
     flex-direction: column;
     min-height: 100vh;
+    min-height: 100dvh;
   }
 
   .page__main {
     flex: 1;
-    width: 100%;
-    max-width: calc(var(--page-width) + 2 * var(--page-gutter));
-    margin-inline: auto;
-    padding: 3rem var(--page-gutter) 5rem;
+    view-transition-name: page;
+  }
+
+  /* Focus moves here from the skip link; the outline would frame the
+     whole page and tell the reader nothing. */
+  .page__main:focus {
+    outline: none;
   }
 
   .page__skip-link {
     position: absolute;
-    left: -100vw;
-    padding: 0.5rem 1rem;
-    background: var(--color-background);
+    top: var(--space-3);
+    left: var(--space-3);
+    z-index: 20;
+    padding: var(--space-3) var(--space-5);
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-weight: 500;
+    text-decoration: none;
+    transform: translateY(-200%);
+  }
+
+  .page__skip-link:hover {
+    color: var(--color-paper);
   }
 
   .page__skip-link:focus {
-    left: 0;
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    transform: none;
   }
 </style>

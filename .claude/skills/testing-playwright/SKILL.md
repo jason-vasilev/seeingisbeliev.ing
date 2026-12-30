@@ -27,6 +27,7 @@ The tools are installed. The scripts are in `package.json`: `npm run test` runs 
 src/lib/robots.ts            pure helper
 tests/unit/robots.test.ts    its unit test
 tests/e2e/site.spec.ts       every page: h1, title, metadata, policy, axe; skip link
+tests/e2e/eyes.spec.ts       the eyes follow the pointer, and rest under reduced motion
 scripts/site-pages.mjs       lists the pages of the built site
 tests/unit/site-pages.test.ts        its unit test
 scripts/lighthouse-gate.mjs  the rules of the Lighthouse scan
