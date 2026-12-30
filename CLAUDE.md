@@ -34,7 +34,7 @@ When a coding agent runs `astro dev` or `astro preview`, Astro starts the server
 2. **Accessibility**: WCAG 2.1 AA. A failure is a defect.
 3. **AEO**: every page carries valid JSON-LD; every post opens with a summary; markup is semantic.
 4. **Security**: no secret may enter a commit; no script or font from another origin; the Content Security Policy stays strict. One outside service is allowed: GoatCounter counts page views, without cookies. Its script is served from this site (`public/count.js`), and the policy lets a page send its count to the one address in `SITE.counter` and nowhere else.
-5. **Current packages**: use the latest version of every package. One exception: a release less than 7 days old waits, unless it fixes a vulnerability. Dependabot applies the same wait, so that a hijacked release can be found first. When a peer limit blocks the latest, record it in `TODO.md`.
+5. **Current packages**: use the latest version of every package. One exception: a release less than 7 days old waits, unless it fixes a vulnerability. Dependabot applies the same wait, so that a hijacked release can be found first. When a peer limit blocks the latest, record it in `TODO.md`. To install by hand within the rule, give npm the date of 7 days ago, for example `npm install <package> --before=2026-12-23` on 30 December. It then picks only releases that old, for the package and for everything it pulls in.
 
 ## Conventions
 
