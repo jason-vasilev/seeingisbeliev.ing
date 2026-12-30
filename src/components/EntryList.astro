@@ -110,6 +110,48 @@ const Heading = `h${level}` as const;
     content: "";
   }
 
+  /* Seen: a small eye beside the number of a row the reader has already
+     opened, looking at the title. It gives the visited state a shape, for
+     readers who cannot tell the plum from the ink.
+     The eye is always there. :visited may change colours only, so on a row
+     that was not opened the eye has the colour of the paper beneath it. */
+  .entry-list__link::before {
+    position: absolute;
+    /* Under the number, in the empty corner of the grid. */
+    inset-block-start: calc(var(--space-5) + 2rem);
+    inset-inline-start: 0.1rem;
+    box-sizing: border-box;
+    width: 0.9rem;
+    height: 0.9rem;
+    /* The pupil is the content box, pushed towards the title. */
+    padding: 0.2rem 0.1rem 0.2rem 0.34rem;
+    border: 0.09rem solid var(--entry-list-surface, var(--color-paper));
+    border-radius: 50%;
+    background-color: var(--entry-list-surface, var(--color-paper));
+    background-clip: content-box;
+    content: "";
+    transition: opacity var(--duration-fast) ease;
+  }
+
+  .entry-list__link:visited::before {
+    border-color: var(--color-visited);
+    background-color: var(--color-visited);
+  }
+
+  /* The row slides aside when it is pointed at; the eye steps out of the way. */
+  .entry-list__item:hover .entry-list__link::before,
+  .entry-list__item:focus-within .entry-list__link::before {
+    opacity: 0;
+  }
+
+  /* Forced colours and print replace the paper, so the unseen eye would
+     show. The browser's own visited colour still marks the title there. */
+  @media (forced-colors: active), print {
+    .entry-list__link::before {
+      display: none;
+    }
+  }
+
   .entry-list__description {
     max-width: 38rem;
     margin-top: var(--space-2);
@@ -175,6 +217,11 @@ const Heading = `h${level}` as const;
     .entry-list__arrow {
       padding-top: 0;
       margin-top: 0;
+    }
+
+    /* The number now sits on the title's baseline, so the eye goes lower. */
+    .entry-list__link::before {
+      inset-block-start: calc(var(--space-5) + 2.7rem);
     }
   }
 

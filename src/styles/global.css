@@ -28,6 +28,10 @@
   --color-muted: light-dark(#5c564a, #aaa293);
   --color-line: light-dark(#d8d0c0, #37342d);
   --color-accent: light-dark(#c2321a, #ff6a45);
+  /* A link the reader has already followed. Plum, because readers know
+     purple for "visited". At least 4.5:1 on paper and raised, and 3:1
+     against the ink, so the two states differ in lightness as well as hue. */
+  --color-visited: light-dark(#875298, #a86bc7);
   --color-eye-white: light-dark(#ffffff, #f0eadc);
   --color-eye-ink: light-dark(#17150f, #12110e);
 
@@ -134,6 +138,21 @@ a {
 
 a:hover {
   color: var(--color-accent);
+}
+
+/* Seen. A link the reader has followed turns plum, text and underline, so
+   they can tell what is left to read. Browsers let :visited change colours
+   only, to keep the reading history private.
+   Links inside a <nav> stay as they are: a menu, a trail of breadcrumbs or
+   a page number is a way around the site, not something to read off. */
+main a:visited:not(nav a) {
+  color: var(--color-visited);
+  text-decoration-color: var(--color-visited);
+}
+
+main a:visited:not(nav a):hover {
+  color: var(--color-accent);
+  text-decoration-color: var(--color-accent);
 }
 
 :focus-visible {

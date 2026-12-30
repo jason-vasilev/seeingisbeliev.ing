@@ -95,7 +95,9 @@ jobs:
         with:
           name: dist
           path: dist
-      - run: npx playwright install --with-deps --only-shell chromium
+      # The full browser too, not only the headless shell: the visited-link
+      # test needs a browser that keeps a history.
+      - run: npx playwright install --with-deps chromium
       # The site is already built: test the artifact, do not build again.
       - run: npx playwright test
       - if: failure()

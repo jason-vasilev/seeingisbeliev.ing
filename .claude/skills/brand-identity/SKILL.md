@@ -42,8 +42,11 @@ Do not add a second animated illustration. If a page needs emphasis, use type si
 | `--color-muted` | `#5c564a` | `#aaa293` | Secondary text, labels |
 | `--color-line` | `#d8d0c0` | `#37342d` | Hairlines. Decoration only, never the sole boundary of a control |
 | `--color-accent` | `#c2321a` | `#ff6a45` | The iris, link underlines, hover, the current-page dot, `.ing` |
+| `--color-visited` | `#875298` | `#a86bc7` | A link the reader has followed: its text, its underline, and the "seen" eye on a list row |
 
 Contrast against paper: ink 16.1:1 (light) and 15.7:1 (dark); muted 6.4:1 and 7.5:1; accent 4.9:1 and 6.7:1. All text pairs pass WCAG AA. Paper on accent is 4.9:1, so text on an accent background must be paper-coloured, never ink.
+
+Plum is no second accent. It is a state: it appears only on a link the reader has already followed, never as decoration. It is 5.0:1 on paper in both modes and at least 3:1 against the ink, so a visited link differs from an unvisited one in lightness as well as hue. Seen is the brand's own word, so a visited row in a list also gets a small eye beside its number, looking at the title. Links inside a `<nav>` do not change.
 
 The accent marks one thing per view. If two accent elements sit side by side, remove one. Dark mode follows the system setting through `light-dark()`; there is no toggle.
 
