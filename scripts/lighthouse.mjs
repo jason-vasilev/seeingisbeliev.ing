@@ -5,7 +5,9 @@
 //
 // Usage: node scripts/lighthouse.mjs [--sample] [--samples <n>] [<path> ...]
 //   --sample       measure at most two pages of each template (faster)
-//   --samples <n>  Lighthouse runs for each page; the median counts (default 3)
+//   --samples <n>  Lighthouse runs for each page; the median counts
+//                  (default: 1 for a scan of the site, 3 for pages you name
+//                  and for the second try of a page that failed)
 //   <path>         measure only these pages, for example /blog/a-post/
 // `npm run lighthouse` builds the site first. This script does not.
 import { spawn } from "node:child_process";
@@ -90,8 +92,11 @@ for (let tries = 0; !(await answers()); tries += 1) {
   await new Promise((resolve) => setTimeout(resolve, 500));
 }
 
-/** Scans `paths` and resolves to a map from path to its result. */
-function scan(paths, minutes) {
+/**
+ * Scans `paths` and resolves to a map from path to its result. Without
+ * `samples`, the three runs of unlighthouse.config.ts apply.
+ */
+function scan(paths, minutes, samples) {
   rmSync(RESULT, { force: true });
   return new Promise((resolve) => {
     scanner = spawn(
@@ -102,7 +107,7 @@ function scan(paths, minutes) {
         "unlighthouse.config.ts",
         "--site",
         SITE,
-        ...(options.samples ? ["--samples", options.samples] : []),
+        ...(samples ? ["--samples", samples] : []),
         "--urls",
         paths.join(","),
       ],
@@ -135,8 +140,12 @@ function scan(paths, minutes) {
   });
 }
 
+// A scan of the site runs Lighthouse once a page: three runs a page take
+// half an hour for sixty pages. One run can only cost a page points, never
+// give it any, and a page that fails is measured again with three.
+const firstSamples = options.samples ?? (options.paths.length > 0 ? undefined : "1");
 console.log(`lighthouse: measuring ${pages.length} of ${all.length} pages`);
-let results = await scan(pages, FIRST_SCAN_MINUTES);
+let results = await scan(pages, FIRST_SCAN_MINUTES, firstSamples);
 const firstTries = new Map();
 
 // A shared machine can cost a page a point. One more try tells noise from a
@@ -150,7 +159,7 @@ if (again.length > MAX_SECOND_TRIES) {
   console.log(`\n${table(pages, results)}\n`);
   console.log(`lighthouse: measuring ${again.length} page(s) again: ${again.join(", ")}`);
   for (const page of again) firstTries.set(page, results.get(page));
-  results = withSecondTry(results, await scan(again, SECOND_SCAN_MINUTES));
+  results = withSecondTry(results, await scan(again, SECOND_SCAN_MINUTES, options.samples));
 }
 
 // Unlighthouse empties its folder before each scan, so after a second try
