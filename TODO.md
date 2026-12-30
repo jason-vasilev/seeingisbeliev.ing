@@ -4,11 +4,11 @@ Tasks that need the site owner. Remove a line when it is done.
 
 ## Before launch
 
-- [ ] **Email address**: the footer will use the placeholder `hello@example.com`. Set the real address in `src/consts.ts` when you have chosen one.
-- [ ] **Placeholder text**: replace every passage marked `Placeholder` in `src/consts.ts`, `src/content/` and the pages. Search for `Placeholder` and `Lorem`.
+- [ ] **Email address**: the footer uses the placeholder `hello@example.com`. Set the real address in `src/consts.ts` when you have chosen one.
+- [ ] **Placeholder text**: every post and project in `src/content/` is a placeholder that I wrote from your LinkedIn profile, and so are the introduction in `src/consts.ts` and parts of `src/data/about.ts`. Replace each passage with your own words, or set `draft: true` on a post you do not want published. Search for `Placeholder`.
 - [ ] **Open the site to crawlers**: set `launched: true` in `src/consts.ts`. Until then `robots.txt` turns every crawler away.
-- [ ] **Recommendations**: the About page will quote colleagues by name. Ask each person if they agree to be quoted on your site.
-- [ ] **Certificate links**: the LinkedIn export lists the links without saying which certificate each belongs to. Check each link on the About page when it is built.
+- [ ] **Recommendations**: the About page quotes colleagues by name (`src/data/about.ts`). Ask each person if they agree to be quoted on your site.
+- [ ] **Certificate links**: the LinkedIn export lists the links without saying which certificate each belongs to. Only the A/B testing certificate is linked on the About page; the other links need a LinkedIn login to check. Add each one in `src/data/about.ts` once you have matched it.
 - [ ] **Client names**: confirm that each agency lets you name its clients in a public portfolio.
 
 ## Repository settings (GitHub, needs the owner)
@@ -28,7 +28,7 @@ Tasks that need the site owner. Remove a line when it is done.
 ## Later
 
 - [ ] Screenshots for project pages (only ones you have the right to show).
-- [ ] A social sharing image per post.
+- [ ] **Pictures**: each post shows the drawn cover of its category (`scripts/make-covers.mjs` draws them). Give a post its own picture with `cover` and `coverAlt` in its front matter. The social card (`public/social-card.png`) comes from the same script.
 - [ ] **Screen reader pass**: agents check the accessibility tree, not a real screen reader. Go through one page of each type with VoiceOver and Safari.
 - [ ] **Page counter**: GoatCounter counts page views (`SITE.counter` in `src/consts.ts`). After the first deploy, open the GoatCounter dashboard and check that views arrive. To leave your own visits out, open the site once with `#toggle-goatcounter` at the end of the address.
 - [ ] Decide whether the site should say that it counts page views. GoatCounter sets no cookie and stores no personal data, so no consent banner is needed; a line in the footer or on the About page would still be fair to readers.

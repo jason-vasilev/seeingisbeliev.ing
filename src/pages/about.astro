@@ -1,0 +1,557 @@
+---
+import { Image } from "astro:assets";
+import portrait from "../assets/portrait.jpg";
+import SectionHeading from "../components/SectionHeading.astro";
+import { PERSON } from "../consts";
+import {
+  CERTIFICATIONS,
+  EDUCATION,
+  EXPERIENCE,
+  RECOMMENDATIONS,
+  VOLUNTEERING,
+} from "../data/about";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { formatDate, formatMonth } from "../lib/posts";
+import { breadcrumbNode, graph, PERSON_ID, personNode, webPageNode } from "../lib/schema";
+
+const title = `About ${PERSON.name}`;
+const description =
+  "Jason Vasilev is a senior web developer in Copenhagen with more than 13 years of front-end work for brands such as Microsoft, Vestas and Novo Nordisk. Experience, certifications and recommendations.";
+
+const period = (start: string, end?: string) =>
+  `${formatMonth(start)} to ${end ? formatMonth(end) : "now"}`;
+
+// Numbers from the owner's LinkedIn summary.
+const figures = [
+  { value: "13+", label: "years of front-end development" },
+  { value: "56%", label: "less CSS on a corporate website" },
+  { value: "96.7%", label: "smaller JavaScript bundle" },
+  { value: "600+", label: "posts with automated technical SEO" },
+];
+
+const sections = [
+  { id: "experience", label: "Experience" },
+  { id: "certifications", label: "Certifications" },
+  { id: "recommendations", label: "Recommendations" },
+  { id: "volunteering", label: "Volunteering" },
+  { id: "education", label: "Education" },
+];
+
+const crumbs = [{ name: "About", path: "/about/" }];
+const schema = graph(
+  webPageNode({
+    path: "/about/",
+    name: title,
+    description,
+    type: "ProfilePage",
+    mainEntity: PERSON_ID,
+    crumbs,
+  }),
+  breadcrumbNode("/about/", crumbs),
+  personNode({
+    image: portrait.src,
+    alumniOf: EDUCATION.map(({ school }) => school),
+    credentials: CERTIFICATIONS.map(({ name, issuer, issued, url }) => ({
+      name,
+      issuer,
+      issued,
+      url,
+    })),
+  }),
+);
+---
+
+<BaseLayout title="About" description={description} type="profile" schema={schema}>
+  <article class="about">
+    <header class="about__intro u-wrap">
+      <div class="about__lead">
+        <p class="u-label">About</p>
+        <h1 class="about__title">{PERSON.name}</h1>
+        <p class="about__role">
+          {PERSON.role} at {PERSON.employer.name}, {PERSON.location}. Also known as {
+            PERSON.alternateName
+          }.
+        </p>
+        <div class="about__text">
+          <p>
+            I am a senior web developer with more than 13 years of front-end experience. I have
+            built for brands such as Microsoft, Vestas and Novo Nordisk while working at
+            Copenhagen's leading digital agencies.
+          </p>
+          <p>
+            I began by shipping pixel-perfect corporate websites and campaigns. Today I work on
+            growth: I cut bloat, automate technical SEO at scale, and turn AI-driven search into
+            traffic that can be measured.
+          </p>
+          <p>
+            At Famly I learned that web development is more than building campaigns. It means
+            working across teams, using AI tools well, and treating the website as a source of
+            revenue. From finding citation gaps in the answers of language models to planning
+            schema, I connect the technical with the strategic.
+          </p>
+          <p>
+            What holds my attention now: how AI rewrites the rules of content, freshness as a
+            ranking signal, and the compounding return on performance work.
+          </p>
+        </div>
+      </div>
+      <figure class="about__portrait">
+        <Image
+          src={portrait}
+          alt="Jason Vasilev, a bald man with a dark beard, smiling at a desk in a red checked shirt."
+          widths={[320, 480, 640, 960]}
+          sizes="(width >= 56rem) 26rem, 90vw"
+          quality={70}
+          loading="eager"
+          fetchpriority="high"
+        />
+      </figure>
+    </header>
+
+    <dl class="about__figures u-wrap">
+      {
+        figures.map(({ value, label }) => (
+          <div class="about__figure">
+            <dt class="about__figure-label">{label}</dt>
+            <dd class="about__figure-value">{value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+
+    <nav class="about__contents u-wrap" aria-label="On this page">
+      <ul class="about__contents-list" role="list">
+        {
+          sections.map(({ id, label }) => (
+            <li>
+              <a class="about__contents-link" href={`#${id}`}>
+                {label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <section class="about__section u-wrap" aria-labelledby="experience">
+      <SectionHeading label="2013 to now" title="Experience" id="experience" />
+      <ol class="about__timeline" role="list">
+        {
+          EXPERIENCE.map((job) => (
+            <li class="about__job">
+              <div class="about__job-when">
+                {job.roles.map(({ title: roleTitle, start, end }) => (
+                  <p>
+                    <span class="about__job-role">{roleTitle}</span>
+                    <span class="about__job-period">{period(start, end)}</span>
+                  </p>
+                ))}
+              </div>
+              <div class="about__job-what">
+                <h3 class="about__job-employer">
+                  {job.employer}
+                  {job.employerNote && <span class="about__job-note">, {job.employerNote}</span>}
+                </h3>
+                <p>{job.summary}</p>
+                {job.highlights && (
+                  <ul class="about__job-highlights">
+                    {job.highlights.map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                )}
+                <dl class="about__job-facts">
+                  {job.clients && (
+                    <div>
+                      <dt class="u-label">Clients</dt>
+                      <dd>{job.clients.join(", ")}</dd>
+                    </div>
+                  )}
+                  {job.stack && (
+                    <div>
+                      <dt class="u-label">Tools</dt>
+                      <dd>{job.stack.join(", ")}</dd>
+                    </div>
+                  )}
+                </dl>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section class="about__section u-wrap" aria-labelledby="certifications">
+      <SectionHeading
+        label={`${CERTIFICATIONS.length} certificates`}
+        title="Certifications"
+        id="certifications"
+      />
+      <ul class="about__certificates" role="list">
+        {
+          CERTIFICATIONS.map(({ name, issuer, issued, expires, url }) => (
+            <li class="about__certificate">
+              <h3 class="about__certificate-name">
+                {url ? (
+                  <a href={url} rel="noopener noreferrer">
+                    {name}
+                  </a>
+                ) : (
+                  name
+                )}
+              </h3>
+              <p class="about__certificate-meta">
+                <span>{issuer}</span>
+                <span>
+                  Issued <time datetime={issued}>{formatMonth(issued)}</time>
+                </span>
+                {expires && (
+                  <span>
+                    {new Date(`${expires}-01`) < new Date() ? "Expired" : "Valid until"}{" "}
+                    <time datetime={expires}>{formatMonth(expires)}</time>
+                  </span>
+                )}
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="about__section u-wrap" aria-labelledby="recommendations">
+      <SectionHeading
+        label="In the words of colleagues"
+        title="Recommendations"
+        id="recommendations"
+      />
+      <ul class="about__quotes" role="list">
+        {
+          RECOMMENDATIONS.map(({ name, title: personTitle, relation, date, quote }) => (
+            <li>
+              <figure class="about__quote">
+                <blockquote class="about__quote-text">
+                  <p>{quote}</p>
+                </blockquote>
+                <figcaption class="about__quote-source">
+                  <span class="about__quote-name">{name}</span>
+                  <span>{personTitle}</span>
+                  <span>
+                    {relation}, <time datetime={date}>{formatDate(new Date(date))}</time>
+                  </span>
+                </figcaption>
+              </figure>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="about__note">
+        These are excerpts from recommendations on
+        <a href="https://www.linkedin.com/in/menian/" rel="noopener noreferrer">my LinkedIn profile</a
+        >, where colleagues use my given name, Yasen.
+      </p>
+    </section>
+
+    <section class="about__section u-wrap" aria-labelledby="volunteering">
+      <SectionHeading label="Outside work" title="Volunteering" id="volunteering" />
+      <ul class="about__timeline" role="list">
+        {
+          VOLUNTEERING.map(({ organisation, role, start, end, summary }) => (
+            <li class="about__job">
+              <div class="about__job-when">
+                <p>
+                  <span class="about__job-role">{role}</span>
+                  <span class="about__job-period">{period(start, end)}</span>
+                </p>
+              </div>
+              <div class="about__job-what">
+                <h3 class="about__job-employer">{organisation}</h3>
+                <p>{summary}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="about__section u-wrap" aria-labelledby="education">
+      <SectionHeading label="Copenhagen" title="Education" id="education" />
+      <ul class="about__timeline" role="list">
+        {
+          EDUCATION.map(({ school, degree, start, end }) => (
+            <li class="about__job">
+              <div class="about__job-when">
+                <p>
+                  <span class="about__job-period">
+                    {start} to {end}
+                  </span>
+                </p>
+              </div>
+              <div class="about__job-what">
+                <h3 class="about__job-employer">{degree}</h3>
+                <p>{school}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .about__intro {
+    display: grid;
+    gap: var(--space-7);
+    padding-block: var(--space-7) var(--space-8);
+  }
+
+  .about__lead {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .about__title {
+    font-size: var(--text-display);
+    letter-spacing: -0.035em;
+    line-height: var(--leading-tight);
+  }
+
+  .about__role {
+    color: var(--color-muted);
+    font-size: var(--text-lg);
+  }
+
+  .about__text {
+    display: grid;
+    gap: var(--space-4);
+    max-width: var(--prose-width);
+    margin-top: var(--space-4);
+  }
+
+  .about__text > :first-child {
+    font-size: var(--text-lg);
+    line-height: 1.45;
+  }
+
+  .about__portrait {
+    max-width: 26rem;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: var(--color-line);
+  }
+
+  .about__portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .about__figures {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 0 var(--space-6);
+  }
+
+  .about__figure {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--space-1);
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--color-ink);
+  }
+
+  .about__figure-value {
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    line-height: 1;
+  }
+
+  .about__figure-label {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+
+  .about__contents {
+    margin-top: var(--space-7);
+  }
+
+  .about__contents-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .about__contents-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+
+  .about__section {
+    padding-top: var(--space-8);
+  }
+
+  .about__timeline,
+  .about__certificates,
+  .about__quotes {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .about__timeline {
+    border-top: 1px solid var(--color-ink);
+  }
+
+  .about__job {
+    display: grid;
+    gap: var(--space-3) var(--space-6);
+    padding-block: var(--space-5);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .about__job-when {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+    font-size: var(--text-sm);
+  }
+
+  .about__job-role {
+    display: block;
+    font-weight: 500;
+  }
+
+  .about__job-period {
+    display: block;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .about__job-what {
+    display: grid;
+    gap: var(--space-3);
+    max-width: var(--prose-width);
+  }
+
+  .about__job-employer {
+    font-size: var(--text-xl);
+  }
+
+  .about__job-note {
+    color: var(--color-muted);
+    font-style: italic;
+  }
+
+  .about__job-highlights {
+    display: grid;
+    gap: var(--space-2);
+    padding-left: 1.1em;
+  }
+
+  .about__job-highlights li::marker {
+    color: var(--color-accent);
+  }
+
+  .about__job-facts {
+    display: grid;
+    gap: var(--space-3);
+    font-size: var(--text-sm);
+  }
+
+  .about__job-facts:empty {
+    display: none;
+  }
+
+  .about__certificates {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    gap: 0 var(--space-6);
+    border-top: 1px solid var(--color-ink);
+  }
+
+  .about__certificate {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+    padding-block: var(--space-4);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .about__certificate-name {
+    font-size: var(--text-lg);
+  }
+
+  .about__certificate-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-4);
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+
+  .about__quotes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+    gap: var(--space-7) var(--space-8);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--color-ink);
+  }
+
+  .about__quote {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .about__quote-text {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    line-height: 1.45;
+  }
+
+  /* An opening mark in the accent, hung outside the text edge. */
+  .about__quote-text p::before {
+    color: var(--color-accent);
+    content: "\201C";
+  }
+
+  .about__quote-text p::after {
+    content: "\201D";
+  }
+
+  .about__quote-source {
+    display: grid;
+    gap: var(--space-1);
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+
+  .about__quote-name {
+    color: var(--color-ink);
+    font-weight: 500;
+  }
+
+  .about__note {
+    max-width: var(--prose-width);
+    margin-top: var(--space-6);
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+
+  @media (width >= 56rem) {
+    .about__intro {
+      grid-template-columns: minmax(0, 1fr) 26rem;
+      align-items: end;
+      gap: var(--space-8);
+    }
+
+    .about__job {
+      grid-template-columns: 16rem minmax(0, 1fr);
+    }
+  }
+</style>

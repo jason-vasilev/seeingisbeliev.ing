@@ -1,0 +1,57 @@
+---
+// Pages two and up of the blog index. Page one is /blog/.
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+import ListingPage from "../../../components/ListingPage.astro";
+import { getPosts } from "../../../content";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { BLOG_PAGE_SIZE, pageCount } from "../../../lib/posts";
+import { breadcrumbNode, graph, webPageNode } from "../../../lib/schema";
+
+export const getStaticPaths = (async () => {
+  const allPosts = await getPosts();
+  const last = pageCount(allPosts.length);
+  return Array.from({ length: last - 1 }, (_, index) => {
+    const current = index + 2;
+    return {
+      params: { page: String(current) },
+      props: {
+        allPosts,
+        current,
+        last,
+        posts: allPosts.slice((current - 1) * BLOG_PAGE_SIZE, current * BLOG_PAGE_SIZE),
+      },
+    };
+  });
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { allPosts, current, last, posts } = Astro.props;
+const path = `/blog/page/${current}/`;
+const title = `Blog, page ${current} of ${last}`;
+const description = `Older posts by Jason Vasilev, page ${current} of ${last}.`;
+const crumbs = [
+  { name: "Blog", path: "/blog/" },
+  { name: `Page ${current}`, path },
+];
+const schema = graph(
+  webPageNode({ path, name: title, description, type: "CollectionPage", crumbs }),
+  breadcrumbNode(path, crumbs),
+);
+---
+
+<BaseLayout title={title} description={description} schema={schema}>
+  <ListingPage
+    title="Blog"
+    lead={`Older posts, page ${current} of ${last}.`}
+    posts={posts}
+    allPosts={allPosts}
+    crumbs={[{ name: "Blog", path: "/blog/" }]}
+    pagination={{
+      current,
+      last,
+      previous: current === 2 ? "/blog/" : `/blog/page/${current - 1}/`,
+      next: current < last ? `/blog/page/${current + 1}/` : undefined,
+    }}
+  />
+</BaseLayout>

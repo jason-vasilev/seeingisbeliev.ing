@@ -1,22 +1,51 @@
 ---
-import PostList from "../../components/PostList.astro";
-import { PERSON } from "../../consts";
-import { getPosts } from "../../content";
+import ListingPage from "../../components/ListingPage.astro";
+import SectionHeading from "../../components/SectionHeading.astro";
+import TagList from "../../components/TagList.astro";
+import { getPosts, getTags, postUrl } from "../../content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { BLOG_PAGE_SIZE, pageCount } from "../../lib/posts";
+import { blogNode, breadcrumbNode, graph, itemListNode, webPageNode } from "../../lib/schema";
 
-const posts = await getPosts();
+const title = "Blog";
+const description =
+  "Posts by Jason Vasilev on answer engine optimisation, technical SEO, web performance, accessibility and working with AI agents, with case studies of the projects he has built.";
+
+const allPosts = await getPosts();
+const posts = allPosts.slice(0, BLOG_PAGE_SIZE);
+const last = pageCount(allPosts.length);
+const tags = await getTags();
+
+const crumbs = [{ name: title, path: "/blog/" }];
+const schema = graph(
+  webPageNode({ path: "/blog/", name: title, description, type: "CollectionPage", crumbs }),
+  breadcrumbNode("/blog/", crumbs),
+  blogNode(description),
+  itemListNode(
+    "/blog/",
+    posts.map((post) => ({ name: post.data.title, path: postUrl(post) })),
+  ),
+);
 ---
 
-<BaseLayout title="Blog" description={`Posts by ${PERSON.name}.`}>
-  <div class="blog">
-    <h1 class="blog__title">Blog</h1>
-    <PostList posts={posts} />
-  </div>
+<BaseLayout title={title} description={description} schema={schema}>
+  <ListingPage
+    title="Blog"
+    lead="Notes on making websites fast, accessible and easy for search engines and AI assistants to quote. Case studies of the projects sit here too."
+    posts={posts}
+    allPosts={allPosts}
+    crumbs={[]}
+    pagination={{ current: 1, last, next: last > 1 ? "/blog/page/2/" : undefined }}
+  >
+    <section class="blog-tags u-wrap" aria-labelledby="tags-title">
+      <SectionHeading label="Browse" title="Tags" id="tags-title" />
+      <TagList tags={tags} label="All tags" />
+    </section>
+  </ListingPage>
 </BaseLayout>
 
 <style>
-  .blog__title {
-    margin: 0 0 2rem;
-    font-size: 2.5rem;
+  .blog-tags {
+    padding-top: var(--space-8);
   }
 </style>

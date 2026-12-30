@@ -1,0 +1,47 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+import ListingPage from "../../../components/ListingPage.astro";
+import { getPosts, getTags, postUrl, tagUrl } from "../../../content";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { tagLabel } from "../../../lib/posts";
+import { breadcrumbNode, graph, itemListNode, webPageNode } from "../../../lib/schema";
+
+export const getStaticPaths = (async () => {
+  const allPosts = await getPosts();
+  const tags = await getTags();
+  return tags.map(({ tag }) => ({
+    params: { tag },
+    props: { tag, allPosts, posts: allPosts.filter(({ data }) => data.tags.includes(tag)) },
+  }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { tag, allPosts, posts } = Astro.props;
+const label = tagLabel(tag);
+const path = tagUrl(tag);
+const title = `Posts tagged ${label}`;
+const description = `${posts.length} ${posts.length === 1 ? "post" : "posts"} by Jason Vasilev tagged ${label}.`;
+const crumbs = [
+  { name: "Blog", path: "/blog/" },
+  { name: `Tag: ${label}`, path },
+];
+const schema = graph(
+  webPageNode({ path, name: title, description, type: "CollectionPage", crumbs }),
+  breadcrumbNode(path, crumbs),
+  itemListNode(
+    path,
+    posts.map((post) => ({ name: post.data.title, path: postUrl(post) })),
+  ),
+);
+---
+
+<BaseLayout title={title} description={description} schema={schema}>
+  <ListingPage
+    title={`#${label}`}
+    lead={description}
+    posts={posts}
+    allPosts={allPosts}
+    crumbs={[{ name: "Blog", path: "/blog/" }]}
+  />
+</BaseLayout>
