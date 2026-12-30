@@ -2,6 +2,10 @@
 
 Portfolio and blog of Jason (Yasen) Vasilev. Astro, fully static, no CMS, hosted on GitHub Pages. The repository is public.
 
+## Replies
+
+Always write replies to the user in ASD-STE100 Simplified Technical English. Use the `asd-ste100` skill. If it is not installed, get it from [danyuchn/asd-ste100-skill](https://github.com/danyuchn/asd-ste100-skill) and read it before you install it. Without the skill, apply these rules: active voice, simple tenses, one idea in each sentence, no more than 20 words in an instruction and 25 in a description, no semicolons, and one word for one meaning.
+
 ## Commands
 
 | Command                | Result                                                           |
@@ -20,7 +24,7 @@ Portfolio and blog of Jason (Yasen) Vasilev. Astro, fully static, no CMS, hosted
 | `npm run audit`        | `npm audit`, any finding fails                                   |
 | `npm run verify`       | lint, check, all tests, build, secret check of `dist/`           |
 
-Run `npm run verify` before you say a change is done. When a page, style, script, image or font changed, also run `npm run lighthouse`. It serves the site itself; start no server for it. The full scan takes about half a minute a page, so run it in the background. While you work on one fault, scan only the pages you changed: `npm run lighthouse -- /blog/a-post/`.
+Run `npm run verify` before you say a change is done. When a page, style, script, image or font changed, also run `npm run lighthouse`. It serves the site itself; start no server for it. The full scan takes about ten seconds a page, so run it in the background. While you work on one fault, scan only the pages you changed: `npm run lighthouse -- /blog/a-post/`.
 
 When a coding agent runs `astro dev` or `astro preview`, Astro starts the server in the background and returns at once. Check it with `npx astro preview status` and stop it with `npx astro preview stop` when you finish. Those two commands do not know a server started with `--ignore-lock`, as the browser tests (port 4329), the Lighthouse scan (port 4331) and the agents start theirs: stop such a server by its process id. Always measure and test the built site (`preview`), never `dev`.
 
@@ -55,7 +59,7 @@ When a coding agent runs `astro dev` or `astro preview`, Astro starts the server
 
 ## Subagents
 
-Project agents are in `.claude/agents/`. Each takes `audit` (report only, the default) or `fix` in its prompt. The skills describe the finished site; while it is being built, a skill may name a file or token that does not exist yet.
+Project agents are in `.claude/agents/`. Each takes `audit` (report only, the default) or `fix` in its prompt. If a skill names a file or token that does not exist, the skill or the code is out of date: report it.
 
 | Agent           | Use it for                                                    |
 | --------------- | ------------------------------------------------------------- |

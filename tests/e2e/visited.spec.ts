@@ -41,22 +41,33 @@ for (const colorScheme of ["light", "dark"] as const) {
     test("a followed link turns plum, and a link in the menu does not", async () => {
       const page = context.pages()[0] ?? (await context.newPage());
       const plum = PLUM[colorScheme];
-      // The 404 page links to the blog in its text. The menu does too.
-      await page.goto("/404.html");
-      const link = page.getByRole("main").getByRole("link", { name: "blog" });
-      const menuLink = page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Blog" });
+      await page.goto("/");
+
+      // The first row of the first list on the page, and the first menu link.
+      const row = page.locator(".entry-list__item").first();
+      const link = row.locator(".entry-list__link");
+      const href = await link.getAttribute("href");
+      const menu = page.getByRole("navigation", { name: "Main" }).getByRole("link");
+      const menuHref = await menu.first().getAttribute("href");
 
       // The pointer is moved away, so that no hover colour is in the picture.
       await page.mouse.move(0, 0);
-      expect(await pixelsOf(link, plum), "the link before the visit").toBe(0);
+      // Before the visit the row shows no plum at all: the eye beside the
+      // number is there, but in the colour of the paper.
+      expect(await pixelsOf(row, plum), "the row before the visit").toBe(0);
 
       await link.click();
-      await expect(page).toHaveURL(/\/blog\/$/);
-      await page.goto("/404.html");
+      await expect(page).toHaveURL(new RegExp(`${href}$`));
+      await page.goto(menuHref ?? "/");
+      await page.goto("/");
       await page.mouse.move(0, 0);
 
-      expect(await pixelsOf(link, plum), "the link after the visit").toBeGreaterThan(20);
-      expect(await pixelsOf(menuLink, plum), "the menu link, also visited").toBe(0);
+      const seenRow = page.locator(".entry-list__item", { has: page.locator(`a[href="${href}"]`) }).first();
+      const title = await pixelsOf(seenRow.locator(".entry-list__link"), plum);
+      expect(title, "the title after the visit").toBeGreaterThan(20);
+      // The row holds more plum than its title: the eye.
+      expect(await pixelsOf(seenRow, plum), "the eye after the visit").toBeGreaterThan(title);
+      expect(await pixelsOf(menu.first(), plum), "the menu link, also visited").toBe(0);
     });
   });
 }

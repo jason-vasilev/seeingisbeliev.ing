@@ -4,28 +4,32 @@ import portrait from "../assets/portrait.jpg";
 import EntryList, { type Entry } from "../components/EntryList.astro";
 import Eyes from "../components/Eyes.astro";
 import SectionHeading from "../components/SectionHeading.astro";
-import { PERSON } from "../consts";
-import { getPosts, getProjects } from "../content";
+import { PERSON, SITE } from "../consts";
+import { getPosts, getProjects, projectAnchor } from "../content";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { postEntry } from "../lib/entries";
+import { graph, PERSON_ID, webPageNode } from "../lib/schema";
 
 const posts = (await getPosts()).slice(0, 5);
-const projects = (await getProjects()).slice(0, 5);
+const projects = (await getProjects()).filter(({ data }) => data.featured).slice(0, 5);
 
-const projectEntries: Entry[] = projects.map(({ data }) => ({
-  href: data.url,
-  title: data.title,
-  description: data.description,
-  meta: data.tags,
+const projectEntries: Entry[] = projects.map((project) => ({
+  href: projectAnchor(project),
+  title: project.data.title,
+  description: project.data.description,
+  meta: [project.data.client ?? "Own project", String(project.data.year)],
 }));
 
-const postEntries: Entry[] = posts.map(({ id, data }) => ({
-  href: `/blog/${id}/`,
-  title: data.title,
-  description: data.description,
-  meta: [data.date.toLocaleDateString("en-GB", { dateStyle: "medium" })],
-  datetime: data.date.toISOString(),
-  transitionName: `post-${id}`,
-}));
+const postEntries: Entry[] = posts.map(postEntry);
+
+const schema = graph(
+  webPageNode({
+    path: "/",
+    name: `${PERSON.name}, ${PERSON.role}`,
+    description: SITE.description,
+    mainEntity: PERSON_ID,
+  }),
+);
 
 const facts = [
   { term: "Now", detail: `${PERSON.role} at ${PERSON.employer.name}` },
@@ -34,7 +38,7 @@ const facts = [
 ];
 ---
 
-<BaseLayout>
+<BaseLayout schema={schema}>
   <section class="hero u-wrap" aria-labelledby="hero-title">
     <h1 class="hero__title" id="hero-title">
       <span class="hero__kicker u-label">{PERSON.name}, {PERSON.role}</span>

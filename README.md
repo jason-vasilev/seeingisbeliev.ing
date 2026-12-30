@@ -52,9 +52,11 @@ The pre-commit hook runs `scripts/check-secrets.sh staged`. It stops a commit th
 
 ## Content
 
-- Posts: `src/content/blog/*.md`
-- Projects: `src/content/projects/*.md`
+- Posts: `src/content/blog/*.md`. Each has a category, tags and a summary; the fields are in `src/content.config.ts`.
+- Projects: `src/content/projects/*.md`. Each names the post that tells its story.
+- Categories: `src/data/categories.ts`. Experience, certificates and recommendations: `src/data/about.ts`.
 - Name, introduction and links: `src/consts.ts`
+- Post covers: a post without its own picture shows the cover of its category. `node scripts/make-covers.mjs` draws the covers and the social card again.
 
 Set `draft: true` to keep a post or project out of the built site.
 
