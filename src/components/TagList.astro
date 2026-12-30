@@ -1,0 +1,73 @@
+---
+// Links to tag pages. `counts` shows how many posts carry each tag.
+import { tagUrl } from "../content";
+import { tagLabel } from "../lib/posts";
+
+interface Props {
+  tags: { tag: string; count?: number }[];
+  label: string;
+}
+
+const { tags, label } = Astro.props;
+---
+
+<ul class="tag-list" role="list" aria-label={label}>
+  {
+    tags.map(({ tag, count }) => (
+      <li>
+        <a class="tag-list__link" href={tagUrl(tag)}>
+          <span aria-hidden="true">#</span>
+          {tagLabel(tag)}
+          {count !== undefined && (
+            <span class="tag-list__count">
+              <span class="u-visually-hidden">, </span>
+              {count}
+              <span class="u-visually-hidden">{count === 1 ? " post" : " posts"}</span>
+            </span>
+          )}
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tag-list__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2em;
+    min-height: 2.75rem;
+    padding-inline: var(--space-3);
+    border: 1px solid var(--color-muted);
+    font-size: var(--text-sm);
+    text-decoration: none;
+    transition:
+      background-color var(--duration-fast) ease,
+      color var(--duration-fast) ease;
+  }
+
+  .tag-list__link:hover {
+    border-color: var(--color-ink);
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  .tag-list__count {
+    margin-left: 0.35em;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tag-list__link:hover .tag-list__count {
+    color: inherit;
+  }
+</style>

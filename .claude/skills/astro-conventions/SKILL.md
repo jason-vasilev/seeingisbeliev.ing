@@ -7,7 +7,7 @@ description: How code is written in this repo. Astro 7 static site, plain CSS wi
 
 The site is static HTML built by Astro 7. There is no CMS, no UI framework, no Tailwind, no CSS preprocessor and no animation library. Read the file you are about to change and one sibling file before you write code. Match what is there.
 
-This skill describes the finished site, and the site is still being built. The fonts, the full set of design tokens, the `u-` utilities, `src/scripts/`, `src/assets/` and the page transition rules arrive with the identity work. If a file or token named here does not exist yet, say so in your report; it is not a defect, and you must not build it from this description alone.
+This skill describes the site as it is built. If a file or token named here does not exist, say so in your report: either the skill or the code is out of date, and one of them must be corrected.
 
 Check any Astro API against the installed package, not memory: types are in `node_modules/astro/dist/types/public/config.d.ts`, components in `node_modules/astro/components/`.
 

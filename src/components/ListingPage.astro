@@ -1,0 +1,178 @@
+---
+// The frame of every page that lists posts: the blog index, its later pages,
+// and each category and tag page.
+import { categoryUrl, type Post } from "../content";
+import { CATEGORIES } from "../data/categories";
+import { postEntry } from "../lib/entries";
+import type { Crumb } from "../lib/schema";
+import Breadcrumbs from "./Breadcrumbs.astro";
+import EntryList from "./EntryList.astro";
+
+interface Props {
+  title: string;
+  lead: string;
+  posts: Post[];
+  /** The path to this page from the home page, without the page itself. */
+  crumbs: Crumb[];
+  /** Marks one category as current in the category navigation. */
+  currentCategory?: string;
+  /** Every public post, to count the posts in each category. */
+  allPosts: Post[];
+  pagination?: { current: number; last: number; previous?: string; next?: string };
+}
+
+const { title, lead, posts, crumbs, currentCategory, allPosts, pagination } = Astro.props;
+
+const categories = CATEGORIES.map((category) => ({
+  ...category,
+  count: allPosts.filter(({ data }) => data.category === category.slug).length,
+})).filter(({ count }) => count > 0);
+const isIndex = Astro.url.pathname === "/blog/";
+---
+
+<div class="listing">
+  <header class="listing__intro u-wrap">
+    <Breadcrumbs crumbs={crumbs} />
+    <h1 class="listing__title">{title}</h1>
+    <p class="listing__lead">{lead}</p>
+  </header>
+
+  <nav class="listing__categories u-wrap" aria-label="Categories">
+    <ul class="listing__category-list" role="list">
+      <li>
+        <a
+          class="listing__category"
+          href="/blog/"
+          aria-current={isIndex ? "page" : undefined}
+        >
+          All
+          <span class="listing__count">{allPosts.length}</span>
+        </a>
+      </li>
+      {
+        categories.map(({ slug, name, count }) => (
+          <li>
+            <a
+              class="listing__category"
+              href={categoryUrl(slug)}
+              aria-current={slug === currentCategory ? "page" : undefined}
+            >
+              {name}
+              <span class="listing__count">{count}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
+  <section class="listing__posts u-wrap" aria-label="Posts">
+    <EntryList entries={posts.map(postEntry)} level={2} empty="No posts here yet." />
+  </section>
+
+  {
+    pagination && pagination.last > 1 && (
+      <nav class="listing__pagination u-wrap" aria-label="Pages">
+        {pagination.previous ? (
+          <a class="listing__page-link" href={pagination.previous} rel="prev">
+            Newer posts
+          </a>
+        ) : (
+          <span />
+        )}
+        <p class="listing__page-count">
+          Page {pagination.current} of {pagination.last}
+        </p>
+        {pagination.next ? (
+          <a class="listing__page-link" href={pagination.next} rel="next">
+            Older posts
+          </a>
+        ) : (
+          <span />
+        )}
+      </nav>
+    )
+  }
+
+  <slot />
+</div>
+
+<style>
+  .listing__intro {
+    display: grid;
+    gap: var(--space-3);
+    padding-block: var(--space-5) var(--space-6);
+  }
+
+  .listing__title {
+    font-size: var(--text-3xl);
+    letter-spacing: -0.035em;
+    line-height: var(--leading-tight);
+  }
+
+  .listing__lead {
+    max-width: 40rem;
+    margin-top: var(--space-2);
+    font-size: var(--text-lg);
+    line-height: 1.45;
+  }
+
+  .listing__category-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .listing__category {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4em;
+    min-height: 2.75rem;
+    padding-top: var(--space-3);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .listing__category:hover,
+  .listing__category[aria-current] {
+    text-decoration: underline;
+  }
+
+  .listing__count {
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .listing__posts {
+    padding-top: var(--space-5);
+  }
+
+  .listing__pagination {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: var(--space-4);
+    padding-top: var(--space-6);
+  }
+
+  .listing__pagination > :last-child {
+    justify-self: end;
+  }
+
+  .listing__page-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 500;
+  }
+
+  .listing__page-count {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+</style>

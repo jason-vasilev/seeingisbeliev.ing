@@ -29,6 +29,11 @@ tests/unit/robots.test.ts    its unit test
 tests/e2e/site.spec.ts       every page: h1, title, metadata, policy, axe; skip link
 tests/e2e/eyes.spec.ts       the eyes follow the pointer, and rest under reduced motion
 tests/e2e/visited.spec.ts    a followed link turns plum; read from pixels, in the full Chromium
+tests/e2e/schema.spec.ts     every page: the JSON-LD parses, its ids link up; posts match what the page shows
+tests/e2e/links.spec.ts      every internal link, asset and anchor exists; no orphan page; the sitemap
+tests/e2e/blog.spec.ts       summaries, covers, categories, tags, paging, related posts, the feed
+src/lib/schema.ts, posts.ts  JSON-LD builders; sorting, paging and related posts
+tests/unit/schema.test.ts, posts.test.ts   their unit tests
 scripts/site-pages.mjs       lists the pages of the built site
 tests/unit/site-pages.test.ts        its unit test
 scripts/lighthouse-gate.mjs  the rules of the Lighthouse scan
@@ -37,7 +42,7 @@ playwright.config.ts
 vitest.config.ts
 ```
 
-Those files exist. Tests for structured data (`tests/e2e/schema.spec.ts`, `tests/unit/schema.test.ts`) and for links (`tests/e2e/links.spec.ts`) are still to be written, with the pages they test; [reference/examples.md](reference/examples.md) shows the pattern.
+Those files exist. [reference/examples.md](reference/examples.md) shows the patterns behind them.
 
 Unit tests go in `tests/unit/` and nowhere else. `vitest.config.ts` includes only that folder, so a test file beside its helper in `src/` never runs, and the run still passes.
 
