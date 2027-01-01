@@ -1,13 +1,40 @@
 import sitemap from "@astrojs/sitemap";
 import { defineConfig } from "astro/config";
+import { SITE } from "./src/consts";
+
+// The one outside address a page may talk to: where page views are counted.
+const counter = new URL(SITE.counter).origin;
 
 export default defineConfig({
   site: "https://www.seeingisbeliev.ing",
   integrations: [sitemap()],
-  markdown: {
-    shikiConfig: {
-      themes: { light: "github-light", dark: "github-dark" },
-      defaultColor: "light-dark()",
+
+  security: {
+    // GitHub Pages cannot send headers, so the policy is a <meta> tag. Astro
+    // adds a hash for each script and style it emits.
+    csp: {
+      directives: [
+        "default-src 'self'",
+        "object-src 'none'",
+        // The counter sends a beacon (connect-src). When the browser refuses
+        // a beacon it falls back to a one-pixel image (img-src).
+        `img-src 'self' data: ${counter}`,
+        "font-src 'self'",
+        `connect-src 'self' ${counter}`,
+        "manifest-src 'self'",
+        "base-uri 'self'",
+        "form-action 'none'",
+      ],
     },
   },
+
+  markdown: {
+    // Why Prism and not Shiki: Shiki colours code with inline styles, which
+    // the Content Security Policy forbids. Prism uses classes.
+    syntaxHighlight: "prism",
+  },
+
+  // Fetch a page when its link is hovered or focused, so the next page
+  // opens at once.
+  prefetch: { prefetchAll: true, defaultStrategy: "hover" },
 });

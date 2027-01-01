@@ -1,0 +1,7 @@
+#!/bin/sh
+# Why: pre-commit does not run for cherry-pick, rebase, merge or revert, nor
+# for commits made before `npm install` turned the hooks on. This checks
+# everything in the local repository once more before anything leaves the
+# machine: every branch, tag and stash, not only what is being pushed.
+
+exec sh "$(git rev-parse --show-toplevel)/scripts/check-secrets.sh" history

@@ -1,5 +1,0 @@
-# Closed to crawlers until the site has content. To open it, replace the
-# Disallow line with "Allow: /" and add:
-# Sitemap: https://www.seeingisbeliev.ing/sitemap-index.xml
-User-agent: *
-Disallow: /

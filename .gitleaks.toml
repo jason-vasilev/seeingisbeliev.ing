@@ -1,6 +1,60 @@
 # Stops secrets from entering this public repository's history.
-# Used by .githooks/pre-commit. Add project rules or allowlists below.
+# Used by scripts/check-secrets.sh in every mode, and tested by
+# scripts/test-check-secrets.sh. Add a test case with each change.
+#
+# An exception goes here as a narrow allowlist with a comment that says why.
+# Never allowlist a folder.
 title = "seeingisbeliev.ing"
 
 [extend]
 useDefault = true
+
+# Why: the default rules look for names such as "key", "secret" and "token",
+# and they want a value without symbols. They miss a quoted password with a
+# symbol in it, and a password under a name such as dbPass or MYSQL_PWD.
+# Scope: a value in quotes, with no space in it. An unquoted value (YAML,
+# `export PGPASSWORD=...`) is left to the default rules, because without the
+# quotes this rule cannot tell a password from ordinary prose.
+[[rules]]
+id = "named-password"
+description = "A quoted literal assigned to a name that says it is a password"
+regex = '''(?:(?i:\b(?:[a-z0-9]+[_-])*(?:password|passphrase|passwd|pass|pwd))|[a-z0-9](?:Pass(?:word|phrase|wd)?|Pwd))["']?\s*[:=]\s*["'`]([^"'`\s]{8,})["'`]'''
+secretGroup = 1
+keywords = ["pass", "pwd"]
+
+  [[rules.allowlists]]
+  description = "A whole value that is an obvious placeholder, or a variable"
+  regexTarget = "secret"
+  regexes = [
+    '''(?i)^(?:example|placeholder|changeme|password|secret|your|x{3,})[-_a-z]*$''',
+    # Only after "example" may digits follow: "password2024" is a real password.
+    '''(?i)^example[-_a-z0-9]*$''',
+    '''^\*+$''',
+    '''^<[^>]*>$''',
+    # A whole value that is one template or shell variable in braces, such as
+    # {password} or ${DB_PASSWORD}. The default rules already let $NAME pass.
+    # Anchored at both ends: "$uperSecret-99x!" is a password.
+    '''^\\?\$?\{[A-Za-z_][A-Za-z0-9_]*\}$''',
+  ]
+
+[[rules]]
+id = "credentials-in-url"
+description = "A password inside a URL, with or without a user name"
+regex = '''[a-zA-Z][a-zA-Z0-9+.-]*://[^/\s:@"']{0,64}:([^/\s:@"']{6,})@[^\s"']+'''
+secretGroup = 1
+keywords = ["://"]
+
+  [[rules.allowlists]]
+  description = "A whole value that is an obvious placeholder, or a variable"
+  regexTarget = "secret"
+  regexes = [
+    '''(?i)^(?:example|placeholder|changeme|password|pass|secret|your|x{3,})[-_a-z]*$''',
+    # Only after "example" may digits follow: "password2024" is a real password.
+    '''(?i)^example[-_a-z0-9]*$''',
+    '''^\*+$''',
+    '''^<[^>]*>$''',
+    # A whole value that is one template or shell variable in braces, such as
+    # {password} or ${DB_PASSWORD}. The default rules already let $NAME pass.
+    # Anchored at both ends: "$uperSecret-99x!" is a password.
+    '''^\\?\$?\{[A-Za-z_][A-Za-z0-9_]*\}$''',
+  ]

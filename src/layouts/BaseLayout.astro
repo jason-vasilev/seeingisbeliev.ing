@@ -35,10 +35,16 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <body class="page">
     <a class="page__skip-link" href="#main">Skip to content</a>
     <SiteHeader />
-    <main class="page__main" id="main">
+    <main class="page__main" id="main" tabindex="-1">
       <slot />
     </main>
     <SiteFooter />
+    {
+      /* GoatCounter's own count.js, served from this site (public/count.js)
+         so that no script from another origin runs here. It reads the
+         address from the attribute and counts nothing on localhost. */
+    }
+    <script is:inline async src="/count.js" data-goatcounter={SITE.counter}></script>
   </body>
 </html>
 
