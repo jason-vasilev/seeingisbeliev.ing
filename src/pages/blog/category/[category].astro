@@ -1,0 +1,56 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+import ListingPage from "../../../components/ListingPage.astro";
+import { categoryUrl, getPosts, postUrl } from "../../../content";
+import { CATEGORIES } from "../../../data/categories";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { breadcrumbNode, graph, itemListNode, webPageNode } from "../../../lib/schema";
+
+// Only categories with posts get a page; an empty page helps nobody.
+export const getStaticPaths = (async () => {
+  const allPosts = await getPosts();
+  return CATEGORIES.map((category) => ({
+    params: { category: category.slug },
+    props: {
+      category,
+      allPosts,
+      posts: allPosts.filter(({ data }) => data.category === category.slug),
+    },
+  })).filter(({ props }) => props.posts.length > 0);
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { category, allPosts, posts } = Astro.props;
+const path = categoryUrl(category.slug);
+const title = `${category.name}: posts`;
+const crumbs = [
+  { name: "Blog", path: "/blog/" },
+  { name: category.name, path },
+];
+const schema = graph(
+  webPageNode({
+    path,
+    name: title,
+    description: category.description,
+    type: "CollectionPage",
+    crumbs,
+  }),
+  breadcrumbNode(path, crumbs),
+  itemListNode(
+    path,
+    posts.map((post) => ({ name: post.data.title, path: postUrl(post) })),
+  ),
+);
+---
+
+<BaseLayout title={title} description={category.description} schema={schema}>
+  <ListingPage
+    title={category.name}
+    lead={category.description}
+    posts={posts}
+    allPosts={allPosts}
+    crumbs={[{ name: "Blog", path: "/blog/" }]}
+    currentCategory={category.slug}
+  />
+</BaseLayout>

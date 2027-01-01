@@ -12,7 +12,7 @@ interface Props {
   type?: "website" | "article" | "profile";
   /** Absolute or root-relative URL of the image for link previews. */
   image?: string;
-  /** JSON-LD nodes for this page. */
+  /** JSON-LD nodes for this page. See src/lib/schema.ts. */
   schema?: object;
   /** Keeps a page out of search results, for example the 404 page. */
   noindex?: boolean;

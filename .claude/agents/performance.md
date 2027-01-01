@@ -16,7 +16,7 @@ The prompt says `audit` or `fix`. With no mode, audit: change nothing and report
 ## Method
 
 1. Run alone: a build or a test run by another agent at the same time lowers the scores.
-2. Measure before you change anything: `npm run lighthouse`. It builds the site, serves it on its own port, and scans every page; start no server yourself. The full scan takes about half a minute a page, which is longer than a foreground command may run: run it in the background and wait for it. It prints the four scores, LCP, CLS and TBT for every page, and fails if a page is below 100 or was not measured. The printed table is the full record, and `.unlighthouse/summary.json` holds the same results and the verdict (`passed`, `failing`). A page's full report lies under `.unlighthouse/reports/` at the page's own path: `reports/blog/a-post/lighthouse.html`, and `reports/lighthouse.html` for the home page. The reports are kept from the last scan only. Take transfer sizes from the files in `dist/`.
+2. Measure before you change anything: `npm run lighthouse`. It builds the site, serves it on its own port, and scans every page; start no server yourself. The full scan takes about ten seconds a page, which for the whole site is longer than a foreground command may run: run it in the background and wait for it. It prints the four scores, LCP, CLS and TBT for every page, and fails if a page is below 100 or was not measured. The printed table is the full record, and `.unlighthouse/summary.json` holds the same results and the verdict (`passed`, `failing`). A page's full report lies under `.unlighthouse/reports/` at the page's own path: `reports/blog/a-post/lighthouse.html`, and `reports/lighthouse.html` for the home page. The reports are kept from the last scan only. Take transfer sizes from the files in `dist/`.
 3. Inspect `dist/`:
    - weight of each HTML, CSS, JS, font and image file (`find dist -type f -size +50k`);
    - any image not served as AVIF or WebP, without `width` and `height`, or larger than its displayed size needs;
@@ -29,7 +29,7 @@ The prompt says `audit` or `fix`. With no mode, audit: change nothing and report
 ## Rules
 
 - Measure the built site, never `astro dev`.
-- A score from one run is noise. `npm run lighthouse` takes the median of three runs a page.
+- A score from one run is noise. The full scan runs each page once and measures a page that fails again with the median of three; a page you name gets three runs from the start. Report which it was.
 - Do not trade accessibility or content for speed.
 - Do not commit or push. Do not run `git stash`, `reset`, `checkout`, `restore`, `clean` or `rebase`: other agents may be reading the same files.
 - Do not read `.env` files or the git-ignored folders `temp/`, `temp-skills/` and `blog-topics/`. In a report, leave out personal data such as private addresses and phone numbers.
