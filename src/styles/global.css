@@ -92,8 +92,6 @@
 }
 
 html {
-  /* Stops the page from jumping sideways when a scrollbar appears. */
-  scrollbar-gutter: stable;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   /* The header stays at the top of the window. Whatever the browser scrolls
@@ -105,6 +103,16 @@ html {
 @media (height < 30rem) {
   html {
     scroll-padding-top: var(--space-5);
+  }
+}
+
+/* Stops the page from jumping sideways when a scrollbar appears. Wide screens
+   only: a phone lays its scrollbar over the page and needs no room for it.
+   Chrome on Linux, which runs the Lighthouse scan, made that room on its
+   phone-sized screen after the first paint, and the text wrapped again. */
+@media (width >= 56rem) {
+  html {
+    scrollbar-gutter: stable;
   }
 }
 
