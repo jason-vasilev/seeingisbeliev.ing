@@ -18,6 +18,19 @@ test.describe("on the narrowest screen", () => {
   });
 });
 
+// Room made for a scrollbar on a phone-sized screen moved the text after the
+// first paint in the Lighthouse scan, and cost pages up to 11 points.
+for (const { width, gutter } of [
+  { width: 412, gutter: "auto" },
+  { width: 1280, gutter: "stable" },
+]) {
+  test(`room for a scrollbar at ${width}px: ${gutter}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 823 });
+    await page.goto("/blog/");
+    await expect(page.locator("html")).toHaveCSS("scrollbar-gutter", gutter);
+  });
+}
+
 test.describe("with a keyboard", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
