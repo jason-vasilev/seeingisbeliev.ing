@@ -1,13 +1,13 @@
 ---
 import PostList from "../../components/PostList.astro";
-import { SITE } from "../../consts";
+import { PERSON } from "../../consts";
 import { getPosts } from "../../content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 
 const posts = await getPosts();
 ---
 
-<BaseLayout title="Blog" description={`Posts by ${SITE.author}.`}>
+<BaseLayout title="Blog" description={`Posts by ${PERSON.name}.`}>
   <div class="blog">
     <h1 class="blog__title">Blog</h1>
     <PostList posts={posts} />

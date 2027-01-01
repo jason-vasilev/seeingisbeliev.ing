@@ -1,0 +1,235 @@
+---
+// A ruled list of links, used for projects and for posts. Each row is one
+// link, so a pointer can hit anywhere on the row.
+import Icon from "./Icon.astro";
+
+export interface Entry {
+  href: string;
+  title: string;
+  description?: string;
+  /** Short facts shown beside the title, for example a client and a year. */
+  meta: string[];
+  /** A machine-readable date for the first meta item, when it is a date. */
+  datetime?: string;
+  /** Shared with the heading of the target page, so the title can glide
+   *  there during a page transition. Must be a valid CSS identifier. */
+  transitionName?: string;
+}
+
+interface Props {
+  entries: Entry[];
+  /** Heading level of each title; it depends on where the list sits. */
+  level?: 2 | 3;
+  /** Shown when the list is empty. */
+  empty?: string;
+}
+
+const { entries, level = 3, empty = "Nothing here yet." } = Astro.props;
+const Heading = `h${level}` as const;
+---
+
+{
+  entries.length === 0 ? (
+    <p class="entry-list__empty">{empty}</p>
+  ) : (
+    <ol class="entry-list" role="list">
+      {entries.map(({ href, title, description, meta, datetime, transitionName }, index) => (
+        <li class="entry-list__item">
+          <span class="entry-list__index" aria-hidden="true">
+            {String(index + 1).padStart(2, "0")}
+          </span>
+          <div class="entry-list__body">
+            <Heading class="entry-list__title" data-vt={transitionName}>
+              <a class="entry-list__link" href={href}>
+                {title}
+              </a>
+            </Heading>
+            {description && <p class="entry-list__description">{description}</p>}
+          </div>
+          <p class="entry-list__meta">
+            {meta.map((item, i) =>
+              i === 0 && datetime ? <time datetime={datetime}>{item}</time> : <span>{item}</span>,
+            )}
+          </p>
+          <Icon name="arrow" class="entry-list__arrow" />
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+<style>
+  .entry-list {
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--color-ink);
+    list-style: none;
+  }
+
+  .entry-list__item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+    grid-template-areas:
+      "index body arrow"
+      ". meta meta";
+    align-items: start;
+    gap: var(--space-2) var(--space-4);
+    padding-block: var(--space-5);
+    border-bottom: 1px solid var(--color-line);
+    transition: padding-inline-start var(--duration-base) var(--ease-out);
+  }
+
+  .entry-list__index {
+    grid-area: index;
+    padding-top: 0.55em;
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.09em;
+  }
+
+  .entry-list__body {
+    grid-area: body;
+  }
+
+  .entry-list__title {
+    font-size: var(--text-xl);
+    /* The glide between pages needs a box that hugs the text. */
+    width: fit-content;
+  }
+
+  .entry-list__link {
+    text-decoration: none;
+  }
+
+  /* Stretch the link over the whole row. */
+  .entry-list__link::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+  }
+
+  /* Seen: a small eye beside the number of a row the reader has already
+     opened, looking at the title. It gives the visited state a shape, for
+     readers who cannot tell the plum from the ink.
+     The eye is always there. :visited may change colours only, so on a row
+     that was not opened the eye has the colour of the paper beneath it. */
+  .entry-list__link::before {
+    position: absolute;
+    /* Under the number, in the empty corner of the grid. */
+    inset-block-start: calc(var(--space-5) + 2rem);
+    inset-inline-start: 0.1rem;
+    box-sizing: border-box;
+    width: 0.9rem;
+    height: 0.9rem;
+    /* The pupil is the content box, pushed towards the title. */
+    padding: 0.2rem 0.1rem 0.2rem 0.34rem;
+    border: 0.09rem solid var(--entry-list-surface, var(--color-paper));
+    border-radius: 50%;
+    background-color: var(--entry-list-surface, var(--color-paper));
+    background-clip: content-box;
+    content: "";
+    transition: opacity var(--duration-fast) ease;
+  }
+
+  .entry-list__link:visited::before {
+    border-color: var(--color-visited);
+    background-color: var(--color-visited);
+  }
+
+  /* The row slides aside when it is pointed at; the eye steps out of the way. */
+  .entry-list__item:hover .entry-list__link::before,
+  .entry-list__item:focus-within .entry-list__link::before {
+    opacity: 0;
+  }
+
+  /* Forced colours and print replace the paper, so the unseen eye would
+     show. The browser's own visited colour still marks the title there. */
+  @media (forced-colors: active), print {
+    .entry-list__link::before {
+      display: none;
+    }
+  }
+
+  .entry-list__description {
+    max-width: 38rem;
+    margin-top: var(--space-2);
+    color: var(--color-muted);
+  }
+
+  .entry-list__meta {
+    grid-area: meta;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+
+  .entry-list__meta > :not(:first-child)::before {
+    margin-right: var(--space-4);
+    content: "/";
+    opacity: 0.5;
+  }
+
+  .entry-list__arrow {
+    grid-area: arrow;
+    margin-top: 0.55em;
+    color: var(--color-accent);
+    opacity: 0;
+    transform: translateX(-0.5rem);
+    transition:
+      opacity var(--duration-fast) ease,
+      transform var(--duration-base) var(--ease-out);
+  }
+
+  .entry-list__item:hover,
+  .entry-list__item:focus-within {
+    padding-inline-start: var(--space-3);
+  }
+
+  .entry-list__item:hover .entry-list__arrow,
+  .entry-list__item:focus-within .entry-list__arrow {
+    opacity: 1;
+    transform: none;
+  }
+
+  .entry-list__empty {
+    padding-block: var(--space-5);
+    border-block: 1px solid var(--color-line);
+    color: var(--color-muted);
+  }
+
+  @media (width >= 56rem) {
+    .entry-list__item {
+      grid-template-columns: 4rem minmax(0, 1fr) minmax(12rem, auto) 1.5rem;
+      grid-template-areas: "index body meta arrow";
+      align-items: baseline;
+    }
+
+    .entry-list__meta {
+      justify-content: flex-end;
+      text-align: right;
+    }
+
+    .entry-list__index,
+    .entry-list__arrow {
+      padding-top: 0;
+      margin-top: 0;
+    }
+
+    /* The number now sits on the title's baseline, so the eye goes lower. */
+    .entry-list__link::before {
+      inset-block-start: calc(var(--space-5) + 2.7rem);
+    }
+  }
+
+  /* Give the title the name in data-vt, so the browser can pair it with the
+     heading of the page it links to. Older browsers skip this rule. */
+  @supports (view-transition-name: attr(data-vt type(<custom-ident>), none)) {
+    .entry-list__title[data-vt] {
+      view-transition-name: attr(data-vt type(<custom-ident>), none);
+    }
+  }
+</style>

@@ -1,36 +1,125 @@
 ---
-import { SITE } from "../consts";
+import { CONTACT_LINKS, PERSON, SITE } from "../consts";
+import Eyes from "./Eyes.astro";
+import Icon from "./Icon.astro";
+
+const isExternal = (href: string) => href.startsWith("http");
 ---
 
 <footer class="site-footer">
-  <div class="site-footer__inner">
-    <span class="site-footer__owner">© {new Date().getFullYear()} {SITE.author}</span>
-    <a class="site-footer__link" href={SITE.github}>GitHub</a>
-    <a class="site-footer__link" href="/rss.xml">RSS</a>
+  <div class="site-footer__inner u-wrap">
+    <div class="site-footer__lead">
+      <div class="site-footer__eyes"><Eyes variant="hero" /></div>
+      <p class="site-footer__motto">Seen enough? <em>Say hello.</em></p>
+    </div>
+
+    <nav class="site-footer__contact" aria-label="Contact and social media">
+      <ul class="site-footer__list" role="list">
+        {
+          CONTACT_LINKS.map(({ label, handle, href, icon }) => (
+            <li class="site-footer__item">
+              <a
+                class="site-footer__link"
+                href={href}
+                rel={isExternal(href) ? "me noopener noreferrer" : undefined}
+              >
+                <Icon name={icon} />
+                <span class="site-footer__label">{label}</span>
+                <span class="site-footer__handle">{handle}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <p class="site-footer__legal">
+      <span>© {new Date().getFullYear()} {PERSON.name}</span>
+      <span translate="no">{SITE.domain}</span>
+    </p>
   </div>
 </footer>
 
 <style>
   .site-footer {
+    margin-top: var(--space-9);
     border-top: 1px solid var(--color-line);
-    color: var(--color-muted);
-    font-size: 0.9375rem;
   }
 
   .site-footer__inner {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.25rem;
-    max-width: calc(var(--page-width) + 2 * var(--page-gutter));
-    margin-inline: auto;
-    padding: 1.5rem var(--page-gutter);
+    display: grid;
+    gap: var(--space-7);
+    padding-block: var(--space-8) var(--space-6);
   }
 
-  .site-footer__owner {
-    margin-right: auto;
+  .site-footer__lead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-5) var(--space-6);
+  }
+
+  .site-footer__eyes {
+    width: clamp(6rem, 14vw, 11rem);
+  }
+
+  .site-footer__motto {
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    letter-spacing: -0.02em;
+    line-height: var(--leading-tight);
+  }
+
+  .site-footer__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--color-line);
+    list-style: none;
+  }
+
+  .site-footer__item {
+    border-bottom: 1px solid var(--color-line);
   }
 
   .site-footer__link {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 0 var(--space-3);
+    min-height: 4.5rem;
+    padding-block: var(--space-3);
+    text-decoration: none;
+  }
+
+  .site-footer__link :global(.icon) {
+    grid-row: span 2;
+  }
+
+  .site-footer__label {
+    font-weight: 500;
+  }
+
+  .site-footer__handle {
+    overflow: hidden;
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition: color var(--duration-fast) ease;
+  }
+
+  .site-footer__link:hover .site-footer__handle {
     color: inherit;
+  }
+
+  .site-footer__legal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-5);
+    color: var(--color-muted);
+    font-size: var(--text-sm);
   }
 </style>
