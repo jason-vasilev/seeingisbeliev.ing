@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
   absoluteUrl,
+  blogNode,
   blogPostingNode,
   breadcrumbNode,
   graph,
+  itemListNode,
   PERSON_ID,
   personNode,
+  projectNode,
+  projectSummaryNode,
   WEBSITE_ID,
   webPageNode,
 } from "../../src/lib/schema";
@@ -37,9 +41,106 @@ describe("graph", () => {
   });
 
   it("does not add a second Person when the page brings its own", () => {
-    const { "@graph": nodes } = graph(personNode({ alumniOf: ["A school"] }));
+    const { "@graph": nodes } = graph(personNode({ role: true }));
     expect(nodes.filter((node) => node["@id"] === PERSON_ID)).toHaveLength(1);
-    expect(nodes.find((node) => node["@id"] === PERSON_ID)).toHaveProperty("alumniOf");
+    expect(nodes.find((node) => node["@id"] === PERSON_ID)).toHaveProperty("jobTitle");
+  });
+});
+
+describe("personNode", () => {
+  it("holds only the name and the profiles unless a page shows more", () => {
+    expect(Object.keys(personNode()).toSorted()).toEqual(["@id", "@type", "name", "sameAs", "url"]);
+  });
+
+  it("adds the role, the city and the profile one by one", () => {
+    expect(personNode({ role: true })).toHaveProperty("worksFor");
+    expect(personNode({ role: true })).not.toHaveProperty("address");
+    expect(personNode({ city: true })).toHaveProperty("address");
+    const profile = personNode({
+      profile: {
+        image: "/_astro/me.jpg",
+        alumniOf: ["A school"],
+        credentials: [{ name: "A course", issuer: "A body", issued: "2026-04" }],
+      },
+    });
+    expect(profile.image).toBe(absoluteUrl("/_astro/me.jpg"));
+    expect(profile).toHaveProperty("knowsAbout");
+    expect(profile.hasCredential).toHaveLength(1);
+  });
+});
+
+describe("webPageNode", () => {
+  it("points at its list and its breadcrumb only when the page has them", () => {
+    const plain = webPageNode({ path: "/x/", name: "X", description: "Y" });
+    expect(plain).not.toHaveProperty("mainEntity");
+    expect(plain).not.toHaveProperty("breadcrumb");
+    const full = webPageNode({ path: "/x/", name: "X", description: "Y", mainEntity: "id", breadcrumb: true });
+    expect(full.mainEntity).toEqual({ "@id": "id" });
+    expect(full.breadcrumb).toEqual({ "@id": breadcrumbNode("/x/", [])["@id"] });
+  });
+});
+
+describe("blogNode", () => {
+  it("is short on a post page and whole on the blog index", () => {
+    expect(blogNode()).not.toHaveProperty("description");
+    expect(blogNode("About the blog.")).toHaveProperty("mainEntityOfPage");
+    expect(blogNode()["@id"]).toBe(blogNode("About the blog.")["@id"]);
+  });
+});
+
+const project = {
+  id: "a-site",
+  title: "A site",
+  description: "It does a thing.",
+  kind: "own" as const,
+  year: 2025,
+  stack: ["HTML", "CSS"],
+};
+
+describe("projectNode", () => {
+  it("calls a personal project with a repository source code", () => {
+    const node = projectNode({ ...project, repo: "https://example.com/repo" });
+    expect(node["@type"]).toBe("SoftwareSourceCode");
+    expect(node.codeRepository).toBe("https://example.com/repo");
+    expect(node.author).toEqual({ "@id": PERSON_ID });
+  });
+
+  it("calls every other project a creative work", () => {
+    expect(projectNode(project)["@type"]).toBe("CreativeWork");
+    const client = projectNode({ ...project, kind: "client", client: "A client", agency: "An agency", repo: "https://example.com/repo" });
+    expect(client["@type"]).toBe("CreativeWork");
+    expect(client).not.toHaveProperty("codeRepository");
+    expect(client.contributor).toEqual({ "@id": PERSON_ID });
+    expect(client.sourceOrganization).toEqual({ "@type": "Organization", name: "A client" });
+    expect(client.producer).toEqual({ "@type": "Organization", name: "An agency" });
+  });
+
+  it("names the case study only when that post is public", () => {
+    expect(projectNode(project)).not.toHaveProperty("subjectOf");
+    expect(projectNode({ ...project, postPath: "/blog/a-site/" }).subjectOf).toEqual({
+      "@id": absoluteUrl("/blog/a-site/#article"),
+    });
+  });
+
+  it("has a short form with the same id and type", () => {
+    const short = projectSummaryNode(project);
+    expect(short["@id"]).toBe(projectNode(project)["@id"]);
+    expect(short["@type"]).toBe(projectNode(project)["@type"]);
+    expect(short).not.toHaveProperty("keywords");
+  });
+});
+
+describe("itemListNode", () => {
+  it("links a page by its address and a node by its id", () => {
+    const node = itemListNode("/x/", [
+      { name: "A page", path: "/a/" },
+      { name: "A node", id: "https://example.com/#node" },
+    ]);
+    expect(node.numberOfItems).toBe(2);
+    expect(node.itemListElement).toEqual([
+      { "@type": "ListItem", position: 1, name: "A page", url: absoluteUrl("/a/") },
+      { "@type": "ListItem", position: 2, name: "A node", item: { "@id": "https://example.com/#node" } },
+    ]);
   });
 });
 

@@ -8,7 +8,9 @@ interface Props {
   class?: string;
 }
 
-const { name, class: className } = Astro.props;
+// `rest` holds the scope attribute of the component that uses the icon.
+// Without it on the <svg>, that component's styles for `class` never match.
+const { name, class: className, ...rest } = Astro.props;
 
 // Brand marks are filled shapes; the rest are drawn with strokes.
 const filled: Partial<Record<IconName, string>> = {
@@ -33,6 +35,7 @@ const stroked: Partial<Record<IconName, string[]>> = {
   height="24"
   aria-hidden="true"
   focusable="false"
+  {...rest}
 >
   {filled[name] && <path fill="currentColor" d={filled[name]} />}
   {

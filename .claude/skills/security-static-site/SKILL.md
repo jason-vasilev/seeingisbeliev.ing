@@ -29,9 +29,9 @@ security: {
     directives: [
       "default-src 'self'",
       "object-src 'none'",
-      `img-src 'self' data: ${counter}`,     // counter: the origin of SITE.counter
+      "img-src 'self'",
       "font-src 'self'",
-      `connect-src 'self' ${counter}`,
+      `connect-src 'self' ${SITE.counter}`,   // the one address counts go to
       "manifest-src 'self'",
       "base-uri 'self'",
       "form-action 'none'",
@@ -85,8 +85,11 @@ No tag manager, font CDN, embed, widget or remote image. Self-host everything.
 One outside service is allowed, by the owner's decision: GoatCounter counts page views, without cookies.
 
 - The script is GoatCounter's `count.js`, copied to `public/count.js` and served from this site. No code from another origin runs on a page. `tests/unit/counter-script.test.ts` pins the copy by its hash, so a change to it is a decision.
-- `SITE.counter` holds the address the counts go to. The policy allows that origin in `connect-src` (the beacon) and `img-src` (the script's fallback), and nothing else. `tests/e2e/site.spec.ts` checks the whole policy and that a page load makes no request to another site.
-- Do not add a second service or widen those two directives without the owner's word.
+- `SITE.counter` holds the address the counts go to. The policy allows that one address, path included, in `connect-src` (the beacon), and nothing else. The script's fallback for a browser without beacons is an image; `img-src` does not allow it, so a reader who turned beacons off is not counted another way. `tests/e2e/site.spec.ts` checks the whole policy and that a page load makes no request to another site.
+- The layout renders the script only in a build (`import.meta.env.PROD`). `npm run dev` shows drafts, and the script counts from any host that is not `localhost` or a private IPv4 address.
+- The script sends the path, the title, the referrer and the query string of the page. Do not put anything private in a query string of a link to this site.
+- A link written in Markdown gets `rel="noopener noreferrer"` from the plugin in `src/lib/outside-links.ts`. A link in a component, or one written as raw HTML in a post, must carry it itself. `tests/e2e/links.spec.ts` fails on any outside link without it.
+- Do not add a second service or widen `connect-src` or `img-src` without the owner's word.
 
 If a script from another origin is ever approved, pin it with Subresource Integrity and add its hash to the policy:
 

@@ -2,7 +2,7 @@
 import { Image } from "astro:assets";
 import portrait from "../assets/portrait.jpg";
 import SectionHeading from "../components/SectionHeading.astro";
-import { PERSON } from "../consts";
+import { CONTACT_LINKS, PERSON } from "../consts";
 import {
   CERTIFICATIONS,
   EDUCATION,
@@ -15,8 +15,8 @@ import { formatDate, formatMonth } from "../lib/posts";
 import { breadcrumbNode, graph, PERSON_ID, personNode, webPageNode } from "../lib/schema";
 
 const title = `About ${PERSON.name}`;
-const description =
-  "Jason Vasilev is a senior web developer in Copenhagen with more than 13 years of front-end work for brands such as Microsoft, Vestas and Novo Nordisk. Experience, certifications and recommendations.";
+const description = `${PERSON.name} is a senior web developer in ${PERSON.city} with more than 13 years of front-end work. His experience, certifications and recommendations.`;
+const linkedIn = CONTACT_LINKS.find(({ icon }) => icon === "linkedin");
 
 const period = (start: string, end?: string) =>
   `${formatMonth(start)} to ${end ? formatMonth(end) : "now"}`;
@@ -45,23 +45,22 @@ const schema = graph(
     description,
     type: "ProfilePage",
     mainEntity: PERSON_ID,
-    crumbs,
+    breadcrumb: true,
   }),
   breadcrumbNode("/about/", crumbs),
   personNode({
-    image: portrait.src,
-    alumniOf: EDUCATION.map(({ school }) => school),
-    credentials: CERTIFICATIONS.map(({ name, issuer, issued, url }) => ({
-      name,
-      issuer,
-      issued,
-      url,
-    })),
+    role: true,
+    city: true,
+    profile: {
+      image: portrait.src,
+      alumniOf: EDUCATION.map(({ school }) => school),
+      credentials: CERTIFICATIONS,
+    },
   }),
 );
 ---
 
-<BaseLayout title="About" description={description} type="profile" schema={schema}>
+<BaseLayout title={title} description={description} type="profile" schema={schema}>
   <article class="about">
     <header class="about__intro u-wrap">
       <div class="about__lead">
@@ -94,11 +93,16 @@ const schema = graph(
             ranking signal, and the compounding return on performance work.
           </p>
         </div>
+        {/* The structured data lists these as what the owner knows about. */}
+        <div class="about__focus">
+          <h2 class="u-label">What I work on</h2>
+          <p>{PERSON.expertise.join(", ")}.</p>
+        </div>
       </div>
       <figure class="about__portrait">
         <Image
           src={portrait}
-          alt="Jason Vasilev, a bald man with a dark beard, smiling at a desk in a red checked shirt."
+          alt={PERSON.portraitAlt}
           widths={[320, 480, 640, 960]}
           sizes="(width >= 56rem) 26rem, 90vw"
           quality={70}
@@ -246,8 +250,8 @@ const schema = graph(
       </ul>
       <p class="about__note">
         These are excerpts from recommendations on
-        <a href="https://www.linkedin.com/in/menian/" rel="noopener noreferrer">my LinkedIn profile</a
-        >, where colleagues use my given name, Yasen.
+        <a href={linkedIn?.href} rel="noopener noreferrer">my LinkedIn profile</a>, where
+        colleagues use my given name, Yasen.
       </p>
     </section>
 
@@ -328,6 +332,14 @@ const schema = graph(
     margin-top: var(--space-4);
   }
 
+  .about__focus {
+    display: grid;
+    gap: var(--space-1);
+    max-width: var(--prose-width);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-line);
+  }
+
   .about__text > :first-child {
     font-size: var(--text-lg);
     line-height: 1.45;
@@ -387,7 +399,7 @@ const schema = graph(
   .about__contents-link {
     display: inline-flex;
     align-items: center;
-    min-height: 2.75rem;
+    min-height: var(--target-min);
     font-size: var(--text-sm);
     font-weight: 500;
   }
@@ -514,7 +526,7 @@ const schema = graph(
     line-height: 1.45;
   }
 
-  /* An opening mark in the accent, hung outside the text edge. */
+  /* An opening mark in the accent. */
   .about__quote-text p::before {
     color: var(--color-accent);
     content: "\201C";

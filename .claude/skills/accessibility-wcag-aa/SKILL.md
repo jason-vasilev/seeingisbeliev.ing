@@ -58,7 +58,8 @@ Do not hide it with `display: none` or `visibility: hidden`. Those remove it fro
 ```
 
 - The focus ring needs 3:1 contrast against the background behind it, in both colour schemes.
-- A sticky header must not cover the focused element. Add `scroll-margin-top` to headings and link targets, and `scroll-padding-top` to `html`.
+- A sticky header must not cover the focused element. `html` has `scroll-padding-top`, built from `--header-height`; change the two together. `tests/e2e/layout.spec.ts` walks backwards through the links and fails if the header covers one.
+- A long word must not widen the page: headings use `overflow-wrap: anywhere`, and a grid column that holds a title is `minmax(0, 1fr)`. `tests/e2e/layout.spec.ts` loads every page at 320 pixels and fails on sideways scroll.
 - No keyboard trap. Content that appears on hover also appears on focus, stays while the pointer is over it, and closes with Escape.
 
 ## Colour and contrast
@@ -72,7 +73,7 @@ Do not hide it with `display: none` or `visibility: hidden`. Those remove it fro
 - Check each token pair in `global.css` in light and in dark. Muted text on the page colour and the accent on the page colour are the pairs most likely to fail.
 - Check text over an image or a tint at its worst point.
 - A link inside a paragraph keeps its underline. Colour alone does not mark a link, a state or an error.
-- A link the reader has followed shows it: text and underline turn `--color-visited` (plum, 4.5:1 on paper and 3:1 against the ink). Browsers let `:visited` change colours only, so a list row adds a shape as well: a small eye that has the paper's colour until the row is visited (`EntryList.astro`). Links inside a `<nav>` are exempt. Do not remove the visited state from a new kind of content link. `tests/e2e/visited.spec.ts` checks it by pixels, because a browser never tells a script what was visited.
+- A link the reader has followed shows it: text and underline turn `--color-visited` (plum, 4.5:1 on paper and 3:1 against the ink). Browsers let `:visited` change colours only, so a list row adds a shape as well: a small pair of eyes that has the paper's colour until the row is visited (`EntryList.astro`). Links inside a `<nav>` are exempt. Do not remove the visited state from a new kind of content link. `tests/e2e/visited.spec.ts` checks it by pixels, because a browser never tells a script what was visited.
 - Code blocks need 4.5:1 for every token colour of the syntax theme.
 
 ## Target size

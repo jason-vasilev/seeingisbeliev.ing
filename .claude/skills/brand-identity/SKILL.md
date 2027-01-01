@@ -21,11 +21,11 @@ Component: `src/components/Eyes.astro`. Script: `src/scripts/eyes.ts`.
 
 | Rule | Detail |
 | --- | --- |
-| Shape | Two circles, white with an ink rim, a round pupil and a small glint. Never redraw them as almonds, add lashes or eyebrows, or use a single eye. |
+| Shape | Two circles, white with an ink rim, a round pupil and a small glint. Never redraw them as almonds, add lashes or eyebrows, or use a single eye. The "seen" mark on a list row is the same pair, drawn small in one colour: two rings and two pupils. |
 | Variants | `logo`: ink pupil, for small sizes. `hero`: accent iris with an ink pupil, for large sizes. |
 | States | `open` follows the pointer. `closed` (a flat line) is for pages with nothing to see, such as the 404 page. |
 | Where | Once in the header as the logo, once large on the home page inside the headline, once in the footer. No more than one extra pair on any other page. |
-| Behaviour | Each eye turns toward the pointer on its own. Before a pointer arrives, and on touch screens, they look around slowly. They blink every few seconds and once on each page change. |
+| Behaviour | Each eye turns toward the pointer on its own. Before a pointer arrives they look around once and blink twice, then rest: nothing moves by itself for more than five seconds (WCAG 2.2.2). They blink once on each page change. |
 | Reduced motion | They do not move or blink. They rest looking down and to the right, toward the text. |
 | Accessibility | The SVG is `aria-hidden`. The link or heading around it carries the name. |
 | Clear space | Half an eye's width on every side. |
@@ -42,13 +42,14 @@ Do not add a second animated illustration. If a page needs emphasis, use type si
 | `--color-muted` | `#5c564a` | `#aaa293` | Secondary text, labels |
 | `--color-line` | `#d8d0c0` | `#37342d` | Hairlines. Decoration only, never the sole boundary of a control |
 | `--color-accent` | `#c2321a` | `#ff6a45` | The iris, link underlines, hover, the current-page dot, `.ing` |
-| `--color-visited` | `#875298` | `#a86bc7` | A link the reader has followed: its text, its underline, and the "seen" eye on a list row |
+| `--color-visited` | `#875298` | `#a86bc7` | A link the reader has followed: its text, its underline, and the "seen" eyes on a list row |
+| `--color-code-string`, `--color-code-name`, `--color-code-value` | green, blue, ochre | lighter green, blue, ochre | Code in posts only. At least 4.5:1 on raised. None is a purple: that hue means "visited" |
 
 Contrast against paper: ink 16.1:1 (light) and 15.7:1 (dark); muted 6.4:1 and 7.5:1; accent 4.9:1 and 6.7:1. All text pairs pass WCAG AA. Paper on accent is 4.9:1, so text on an accent background must be paper-coloured, never ink.
 
-Plum is no second accent. It is a state: it appears only on a link the reader has already followed, never as decoration. It is 5.0:1 on paper in both modes and at least 3:1 against the ink, so a visited link differs from an unvisited one in lightness as well as hue. Seen is the brand's own word, so a visited row in a list also gets a small eye beside its number, looking at the title. Links inside a `<nav>` do not change.
+Plum is no second accent. It is a state: it appears only on a link the reader has already followed, never as decoration. It is 5.0:1 on paper in both modes and at least 3:1 against the ink, so a visited link differs from an unvisited one in lightness as well as hue. Seen is the brand's own word, so a visited row in a list also gets the pair of eyes beside its number, looking at the title. The eyes stay when the row is pointed at. Links inside a `<nav>` do not change.
 
-The accent marks one thing per view. If two accent elements sit side by side, remove one. Dark mode follows the system setting through `light-dark()`; there is no toggle.
+The accent marks one thing per view. If two accent elements sit side by side, remove one. Dark mode follows the system setting through `light-dark()`; there is no toggle. A drawn picture needs a dark file too: `scripts/make-covers.mjs` writes both, and the post page picks one with `<picture>`. That script and the `theme-color` tags in the layout repeat the colour values, because a PNG and a meta tag cannot read a CSS variable: change them together with `global.css`.
 
 ## Type
 

@@ -22,29 +22,47 @@ export interface Crumb {
   path: string;
 }
 
-/** The owner. `detailed` adds what only the About page shows. */
-export function personNode(detailed?: {
-  image?: string;
-  credentials?: { name: string; issuer: string; issued: string; url?: string }[];
-  alumniOf?: string[];
-}): Node {
+interface PersonDetail {
+  /** Role and employer: for the pages that show them. */
+  role?: boolean;
+  /** The city: for the pages that show it. */
+  city?: boolean;
+  /** What only the About page shows. */
+  profile?: {
+    image: string;
+    credentials: { name: string; issuer: string; issued: string; url?: string }[];
+    alumniOf: string[];
+  };
+}
+
+/**
+ * The owner. With no argument it holds what every page shows in its footer:
+ * the name and the profiles. A page adds only the facts it shows itself.
+ */
+export function personNode({ role, city, profile }: PersonDetail = {}): Node {
   return {
     "@type": "Person",
     "@id": PERSON_ID,
     name: PERSON.name,
-    alternateName: PERSON.alternateName,
     url: absoluteUrl("/about/"),
-    jobTitle: PERSON.role,
-    worksFor: { "@type": "Organization", name: PERSON.employer.name, url: PERSON.employer.url },
-    address: { "@type": "PostalAddress", addressLocality: "Copenhagen", addressCountry: "DK" },
-    knowsAbout: [...PERSON.expertise],
-    sameAs: CONTACT_LINKS.filter(({ profile }) => profile).map(({ href }) => href),
-    ...(detailed?.image && { image: absoluteUrl(detailed.image) }),
-    ...(detailed?.alumniOf && {
-      alumniOf: detailed.alumniOf.map((name) => ({ "@type": "CollegeOrUniversity", name })),
+    sameAs: CONTACT_LINKS.filter((link) => link.profile).map(({ href }) => href),
+    ...(role && {
+      jobTitle: PERSON.role,
+      worksFor: { "@type": "Organization", name: PERSON.employer.name, url: PERSON.employer.url },
     }),
-    ...(detailed?.credentials && {
-      hasCredential: detailed.credentials.map(({ name, issuer, issued, url }) => ({
+    ...(city && {
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: PERSON.city,
+        addressCountry: PERSON.countryCode,
+      },
+    }),
+    ...(profile && {
+      alternateName: PERSON.alternateName,
+      knowsAbout: [...PERSON.expertise],
+      image: absoluteUrl(profile.image),
+      alumniOf: profile.alumniOf.map((name) => ({ "@type": "CollegeOrUniversity", name })),
+      hasCredential: profile.credentials.map(({ name, issuer, issued, url }) => ({
         "@type": "EducationalOccupationalCredential",
         name,
         credentialCategory: "certificate",
@@ -69,10 +87,17 @@ export function websiteNode(): Node {
   };
 }
 
+// One place builds each id, so a reference cannot drift from its node.
+const pageId = (path: string) => `${absoluteUrl(path)}#webpage`;
+const breadcrumbId = (path: string) => `${absoluteUrl(path)}#breadcrumb`;
+export const articleId = (path: string) => `${absoluteUrl(path)}#article`;
+export const listId = (path: string) => `${absoluteUrl(path)}#list`;
+export const projectId = (id: string) => `${absoluteUrl("/projects/")}#${id}`;
+
 export function breadcrumbNode(path: string, crumbs: Crumb[]): Node {
   return {
     "@type": "BreadcrumbList",
-    "@id": `${absoluteUrl(path)}#breadcrumb`,
+    "@id": breadcrumbId(path),
     itemListElement: [{ name: "Home", path: "/" }, ...crumbs].map((crumb, index) => ({
       "@type": "ListItem",
       position: index + 1,
@@ -86,37 +111,57 @@ interface PageInput {
   path: string;
   name: string;
   description: string;
-  type?: "WebPage" | "ProfilePage" | "CollectionPage" | "AboutPage";
-  /** The @id of the thing this page is about. */
+  type?: "WebPage" | "ProfilePage" | "CollectionPage";
+  /** The @id of the main thing on this page: a person, a post or a list. */
   mainEntity?: string;
-  crumbs?: Crumb[];
+  /** The @id of what this page is about, when that is not the main thing. */
+  about?: string;
+  /** True when the page shows a breadcrumb trail. Pair it with breadcrumbNode. */
+  breadcrumb?: boolean;
 }
 
-export function webPageNode({ path, name, description, type = "WebPage", mainEntity, crumbs }: PageInput): Node {
-  const url = absoluteUrl(path);
+export function webPageNode({
+  path,
+  name,
+  description,
+  type = "WebPage",
+  mainEntity,
+  about,
+  breadcrumb,
+}: PageInput): Node {
   return {
     "@type": type,
-    "@id": `${url}#webpage`,
-    url,
+    "@id": pageId(path),
+    url: absoluteUrl(path),
     name,
     description,
     inLanguage: SITE.locale,
     isPartOf: { "@id": WEBSITE_ID },
+    ...(about && { about: { "@id": about } }),
     ...(mainEntity && { mainEntity: { "@id": mainEntity } }),
-    ...(crumbs && { breadcrumb: { "@id": `${url}#breadcrumb` } }),
+    ...(breadcrumb && { breadcrumb: { "@id": breadcrumbId(path) } }),
   };
 }
 
-export function blogNode(description: string): Node {
+/**
+ * The blog. The blog index passes its description and gets the whole node.
+ * A post page passes nothing and gets a short node, so that a reader of that
+ * one page knows what the post is part of.
+ */
+export function blogNode(description?: string): Node {
   return {
     "@type": "Blog",
     "@id": BLOG_ID,
     url: absoluteUrl("/blog/"),
     name: `${SITE.name} blog`,
-    description,
-    inLanguage: SITE.locale,
-    author: { "@id": PERSON_ID },
-    publisher: { "@id": PERSON_ID },
+    ...(description && {
+      description,
+      inLanguage: SITE.locale,
+      isPartOf: { "@id": WEBSITE_ID },
+      mainEntityOfPage: { "@id": pageId("/blog/") },
+      author: { "@id": PERSON_ID },
+      publisher: { "@id": PERSON_ID },
+    }),
   };
 }
 
@@ -128,6 +173,7 @@ export interface PostingInput {
   date: Date;
   updated?: Date;
   category: string;
+  /** Tags as the page shows them: labels, not slugs. */
   tags: string[];
   /** The cover as it is shown on the page: its built URL and its size. */
   image?: { url: string; width: number; height: number };
@@ -137,12 +183,11 @@ export interface PostingInput {
 }
 
 export function blogPostingNode(post: PostingInput): Node {
-  const url = absoluteUrl(post.path);
   return {
     "@type": "BlogPosting",
-    "@id": `${url}#article`,
-    url,
-    mainEntityOfPage: { "@id": `${url}#webpage` },
+    "@id": articleId(post.path),
+    url: absoluteUrl(post.path),
+    mainEntityOfPage: { "@id": pageId(post.path) },
     isPartOf: { "@id": BLOG_ID },
     headline: post.title,
     description: post.description,
@@ -178,42 +223,60 @@ export interface ProjectInput {
   url?: string;
   repo?: string;
   stack: string[];
-  postPath: string;
+  /** The path of the case study. Leave out while that post is a draft. */
+  postPath?: string;
 }
 
-export const projectId = (id: string) => `${absoluteUrl("/projects/")}#${id}`;
-
 /** A personal project with a repository is source code; the rest are creative works. */
-export function projectNode(project: ProjectInput): Node {
-  const isCode = project.kind === "own" && Boolean(project.repo);
+const isSourceCode = (project: Pick<ProjectInput, "kind" | "repo">) =>
+  project.kind === "own" && Boolean(project.repo);
+
+/** What a case study shows of its project: the name, the text and the links. */
+export function projectSummaryNode(
+  project: Pick<ProjectInput, "id" | "title" | "description" | "kind" | "url" | "repo">,
+): Node {
   return {
-    "@type": isCode ? "SoftwareSourceCode" : "CreativeWork",
+    "@type": isSourceCode(project) ? "SoftwareSourceCode" : "CreativeWork",
     "@id": projectId(project.id),
     name: project.title,
     description: project.description,
+    ...(project.url && { url: project.url }),
+    ...(isSourceCode(project) && { codeRepository: project.repo }),
+  };
+}
+
+/** The whole project, as the projects page shows it. */
+export function projectNode(project: ProjectInput): Node {
+  return {
+    ...projectSummaryNode(project),
     dateCreated: String(project.year),
     keywords: project.stack.join(", "),
-    subjectOf: { "@id": `${absoluteUrl(project.postPath)}#article` },
+    ...(project.postPath && { subjectOf: { "@id": articleId(project.postPath) } }),
     ...(project.kind === "own"
       ? { author: { "@id": PERSON_ID } }
       : { contributor: { "@id": PERSON_ID } }),
-    ...(project.url && { url: project.url }),
-    ...(isCode && { codeRepository: project.repo }),
     ...(project.client && { sourceOrganization: { "@type": "Organization", name: project.client } }),
     ...(project.agency && { producer: { "@type": "Organization", name: project.agency } }),
   };
 }
 
-export function itemListNode(path: string, items: { name: string; path: string }[]): Node {
+/**
+ * The list a page shows. An item with a `path` is a page of its own. An item
+ * with an `id` is a node in the same graph, and the list points at it.
+ */
+export function itemListNode(
+  path: string,
+  items: ({ name: string } & ({ path: string } | { id: string }))[],
+): Node {
   return {
     "@type": "ItemList",
-    "@id": `${absoluteUrl(path)}#list`,
+    "@id": listId(path),
     numberOfItems: items.length,
     itemListElement: items.map((item, index) => ({
       "@type": "ListItem",
       position: index + 1,
       name: item.name,
-      url: absoluteUrl(item.path),
+      ...("id" in item ? { item: { "@id": item.id } } : { url: absoluteUrl(item.path) }),
     })),
   };
 }

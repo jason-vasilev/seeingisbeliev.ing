@@ -1,10 +1,11 @@
 ---
 import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
 import ListingPage from "../../../components/ListingPage.astro";
+import { PERSON } from "../../../consts";
 import { getPosts, getTags, postUrl, tagUrl } from "../../../content";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
-import { tagLabel } from "../../../lib/posts";
-import { breadcrumbNode, graph, itemListNode, webPageNode } from "../../../lib/schema";
+import { clip, tagLabel } from "../../../lib/posts";
+import { breadcrumbNode, graph, itemListNode, listId, webPageNode } from "../../../lib/schema";
 
 export const getStaticPaths = (async () => {
   const allPosts = await getPosts();
@@ -21,13 +22,29 @@ const { tag, allPosts, posts } = Astro.props;
 const label = tagLabel(tag);
 const path = tagUrl(tag);
 const title = `Posts tagged ${label}`;
-const description = `${posts.length} ${posts.length === 1 ? "post" : "posts"} by Jason Vasilev tagged ${label}.`;
+const count = `${posts.length} ${posts.length === 1 ? "post" : "posts"}`;
+const lead = `${count} by ${PERSON.name} tagged ${label}.`;
+// Search results show this text, so it names the posts.
+const description = clip(
+  `${count} tagged ${label}, by ${PERSON.name}: ${posts.map(({ data }) => data.title).join("; ")}`,
+  160,
+);
+// A tag that one post carries repeats one row of the blog index. Such a page
+// stays out of search results until a second post gets the tag.
+const thin = posts.length < 2;
 const crumbs = [
   { name: "Blog", path: "/blog/" },
-  { name: `Tag: ${label}`, path },
+  { name: label, path },
 ];
 const schema = graph(
-  webPageNode({ path, name: title, description, type: "CollectionPage", crumbs }),
+  webPageNode({
+    path,
+    name: title,
+    description,
+    type: "CollectionPage",
+    mainEntity: listId(path),
+    breadcrumb: true,
+  }),
   breadcrumbNode(path, crumbs),
   itemListNode(
     path,
@@ -36,12 +53,17 @@ const schema = graph(
 );
 ---
 
-<BaseLayout title={title} description={description} schema={schema}>
+<BaseLayout title={title} description={description} schema={schema} noindex={thin}>
   <ListingPage
-    title={`#${label}`}
-    lead={description}
+    title={title}
+    lead={lead}
     posts={posts}
     allPosts={allPosts}
     crumbs={[{ name: "Blog", path: "/blog/" }]}
-  />
+  >
+    {/* Readers see "#Astro". Read as text, the heading is the page title. */}
+    <Fragment slot="title">
+      <span class="u-visually-hidden">Posts tagged </span><span aria-hidden="true">#</span>{label}
+    </Fragment>
+  </ListingPage>
 </BaseLayout>

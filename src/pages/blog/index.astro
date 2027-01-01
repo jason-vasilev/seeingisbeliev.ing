@@ -5,11 +5,19 @@ import TagList from "../../components/TagList.astro";
 import { getPosts, getTags, postUrl } from "../../content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { BLOG_PAGE_SIZE, pageCount } from "../../lib/posts";
-import { blogNode, breadcrumbNode, graph, itemListNode, webPageNode } from "../../lib/schema";
+import { PERSON } from "../../consts";
+import {
+  BLOG_ID,
+  blogNode,
+  breadcrumbNode,
+  graph,
+  itemListNode,
+  listId,
+  webPageNode,
+} from "../../lib/schema";
 
 const title = "Blog";
-const description =
-  "Posts by Jason Vasilev on answer engine optimisation, technical SEO, web performance, accessibility and working with AI agents, with case studies of the projects he has built.";
+const description = `Posts by ${PERSON.name} on answer engine optimisation, technical SEO, performance, accessibility and AI agents, with case studies of his projects.`;
 
 const allPosts = await getPosts();
 const posts = allPosts.slice(0, BLOG_PAGE_SIZE);
@@ -18,7 +26,15 @@ const tags = await getTags();
 
 const crumbs = [{ name: title, path: "/blog/" }];
 const schema = graph(
-  webPageNode({ path: "/blog/", name: title, description, type: "CollectionPage", crumbs }),
+  webPageNode({
+    path: "/blog/",
+    name: title,
+    description,
+    type: "CollectionPage",
+    about: BLOG_ID,
+    mainEntity: listId("/blog/"),
+    breadcrumb: true,
+  }),
   breadcrumbNode("/blog/", crumbs),
   blogNode(description),
   itemListNode(

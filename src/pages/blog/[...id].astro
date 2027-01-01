@@ -6,19 +6,32 @@ import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import EntryList from "../../components/EntryList.astro";
 import Icon from "../../components/Icon.astro";
 import TagList from "../../components/TagList.astro";
-import {
-  categoryUrl,
-  getPosts,
-  getProjects,
-  postUrl,
-  projectAnchor,
-} from "../../content";
+import { PERSON } from "../../consts";
+import { categoryUrl, getPosts, getProjects, postUrl, projectAnchor } from "../../content";
 import { getCategory } from "../../data/categories";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { coverFor } from "../../lib/covers";
 import { postEntry, postTransitionName } from "../../lib/entries";
-import { formatDate, readingTime, relatedPosts } from "../../lib/posts";
-import { blogPostingNode, breadcrumbNode, graph, projectId, webPageNode } from "../../lib/schema";
+import {
+  formatDate,
+  readingTime,
+  relatedPosts,
+  SUMMARY_HEADING,
+  tagLabel,
+  wordCount,
+} from "../../lib/posts";
+import {
+  absoluteUrl,
+  articleId,
+  blogNode,
+  blogPostingNode,
+  breadcrumbNode,
+  graph,
+  personNode,
+  projectId,
+  projectSummaryNode,
+  webPageNode,
+} from "../../lib/schema";
 import "../../styles/prose.css";
 
 export const getStaticPaths = (async () => {
@@ -43,26 +56,38 @@ const { Content } = await render(post);
 
 const category = getCategory(post.data.category);
 const cover = coverFor(post.data);
-// The picture for link previews and for the structured data: one fixed size.
-const preview = await getImage({ src: cover.image, width: 1200, format: "png" });
-const previewSize = { width: 1200, height: Math.round((1200 * cover.image.height) / cover.image.width) };
+// The picture for link previews and for the structured data: one fixed
+// size. The image service never enlarges, so a narrow cover keeps its width.
+const previewWidth = Math.min(1200, cover.image.width);
+const preview = await getImage({ src: cover.image, width: previewWidth, format: "png" });
+const previewSize = {
+  width: previewWidth,
+  height: Math.round((previewWidth * cover.image.height) / cover.image.width),
+};
+// The cover as the page shows it. A drawing has a second file for readers
+// whose system asks for dark pages: a sheet of light paper would be the
+// brightest thing on a dark page.
+const COVER_WIDTHS = [480, 720, 960, 1344];
+const COVER_SIZES = "(width >= 46rem) 42rem, 92vw";
+const COVER_QUALITY = 70;
+const darkCover =
+  cover.dark &&
+  (await getImage({ src: cover.dark, widths: COVER_WIDTHS, quality: COVER_QUALITY }));
 const path = postUrl(post);
-const minutes = readingTime(post.body ?? "");
-const wordCount = (post.body ?? "").trim().split(/\s+/).filter(Boolean).length;
+const body = post.body ?? "";
+const tagLabels = tags.map(tagLabel);
 
 const crumbs = [
   { name: "Blog", path: "/blog/" },
   { name: category.name, path: categoryUrl(category.slug) },
 ];
+// The blog and the project are described in full on their own pages. Here
+// they get a short node each, so this page can be read on its own.
 const schema = graph(
-  webPageNode({
-    path,
-    name: title,
-    description,
-    mainEntity: `${new URL(path, Astro.site).href}#article`,
-    crumbs: [...crumbs, { name: title, path }],
-  }),
+  personNode({ role: true }),
+  webPageNode({ path, name: title, description, mainEntity: articleId(path), breadcrumb: true }),
   breadcrumbNode(path, [...crumbs, { name: title, path }]),
+  blogNode(),
   blogPostingNode({
     path,
     title,
@@ -71,11 +96,12 @@ const schema = graph(
     date,
     updated,
     category: category.name,
-    tags,
+    tags: tagLabels,
     image: { url: preview.src, ...previewSize },
-    wordCount,
+    wordCount: wordCount(body),
     about: project && projectId(project.id),
   }),
+  ...(project ? [projectSummaryNode({ id: project.id, ...project.data })] : []),
 );
 ---
 
@@ -83,14 +109,15 @@ const schema = graph(
   title={title}
   description={description}
   type="article"
-  image={preview.src}
+  image={{ src: preview.src, ...previewSize, alt: cover.alt }}
   schema={schema}
 >
   <Fragment slot="head">
     <meta property="article:published_time" content={date.toISOString()} />
     {updated && <meta property="article:modified_time" content={updated.toISOString()} />}
+    <meta property="article:author" content={absoluteUrl("/about/")} />
     <meta property="article:section" content={category.name} />
-    {tags.map((tag) => <meta property="article:tag" content={tag} />)}
+    {tagLabels.map((label) => <meta property="article:tag" content={label} />)}
   </Fragment>
 
   <article class="post u-wrap">
@@ -98,6 +125,11 @@ const schema = graph(
       <Breadcrumbs crumbs={crumbs} />
       <h1 class="post__title" data-vt={postTransitionName(post.id)}>{title}</h1>
       <p class="post__meta">
+        <span>
+          By <a href="/about/" rel="author">{PERSON.name}</a>, {PERSON.role} at {
+            PERSON.employer.name
+          }
+        </span>
         <span>
           Published <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time>
         </span>
@@ -109,12 +141,14 @@ const schema = graph(
             </span>
           )
         }
-        <span>{minutes} min read</span>
+        <span>{readingTime(body)} min read</span>
       </p>
     </header>
 
     <section class="post__summary" aria-labelledby="summary-title">
-      <h2 class="post__summary-title u-label" id="summary-title">In short</h2>
+      <h2 class="post__summary-title u-label" id="summary-title">
+        {SUMMARY_HEADING}
+      </h2>
       <p class="post__summary-text">{summary}</p>
       {
         takeaways.length > 0 && (
@@ -136,15 +170,27 @@ const schema = graph(
     }
 
     <figure class="post__cover">
-      <Image
-        src={cover.image}
-        alt={cover.alt}
-        widths={[480, 800, 1200, 1600]}
-        sizes="(width >= 72rem) 68rem, 92vw"
-        quality={70}
-        loading="eager"
-        fetchpriority="high"
-      />
+      <picture>
+        {
+          darkCover && (
+            <source
+              media="(prefers-color-scheme: dark)"
+              srcset={darkCover.srcSet.attribute}
+              sizes={COVER_SIZES}
+            />
+          )
+        }
+        <Image
+          class="post__cover-image"
+          src={cover.image}
+          alt={cover.alt}
+          widths={COVER_WIDTHS}
+          sizes={COVER_SIZES}
+          quality={COVER_QUALITY}
+          loading="eager"
+          fetchpriority="high"
+        />
+      </picture>
     </figure>
 
     <div class="post__body prose">
@@ -190,9 +236,7 @@ const schema = graph(
       {
         tags.length > 0 && (
           <div class="post__tags">
-            <h2 class="u-label" id="tags-title">
-              Tags
-            </h2>
+            <h2 class="u-label">Tags</h2>
             <TagList tags={tags.map((tag) => ({ tag }))} label="Tags of this post" />
           </div>
         )
@@ -275,13 +319,17 @@ const schema = graph(
     font-size: var(--text-sm);
   }
 
+  /* No wider than the text below it. At full page width the picture took a
+     whole screen and pushed the first paragraph off it. */
   .post__cover {
+    max-width: var(--prose-width);
     aspect-ratio: 16 / 9;
     overflow: hidden;
     background: var(--color-line);
   }
 
-  .post__cover img {
+  .post__cover-image {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -325,7 +373,7 @@ const schema = graph(
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
-    min-height: 2.75rem;
+    min-height: var(--target-min);
     font-size: var(--text-sm);
     font-weight: 500;
   }

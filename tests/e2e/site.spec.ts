@@ -12,9 +12,9 @@ const pages: string[] = sitePages();
 const POLICY = [
   "default-src 'self'",
   "object-src 'none'",
-  "img-src 'self' data: https://seeingisbelieving.goatcounter.com",
+  "img-src 'self'",
   "font-src 'self'",
-  "connect-src 'self' https://seeingisbelieving.goatcounter.com",
+  "connect-src 'self' https://seeingisbelieving.goatcounter.com/count",
   "manifest-src 'self'",
   "base-uri 'self'",
   "form-action 'none'",

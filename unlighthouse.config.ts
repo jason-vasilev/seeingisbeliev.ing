@@ -1,5 +1,4 @@
 import { defineUnlighthouseConfig } from "unlighthouse/config";
-import { SITE } from "./src/consts";
 
 // Why: every page must score 100 in all four Lighthouse categories.
 // Do not run unlighthouse-ci by hand. `npm run lighthouse` runs
@@ -54,7 +53,11 @@ export default defineUnlighthouseConfig({
       uploadThroughputKbps: 675,
       cpuSlowdownMultiplier: 4,
     },
-    // Until launch the site tells crawlers to stay away on purpose.
-    skipAudits: SITE.launched ? [] : ["is-crawlable"],
+    // Some pages tell crawlers to stay away on purpose: every page until
+    // launch (robots.txt), and after it the 404 page and each tag page with
+    // one post. This audit would fail them. tests/e2e/links.spec.ts holds
+    // the rule instead: it names the pages that may be hidden, and fails if
+    // any other page is.
+    skipAudits: ["is-crawlable"],
   },
 });

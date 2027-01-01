@@ -46,14 +46,18 @@ const { crumbs } = Astro.props;
 
   .breadcrumbs__item + .breadcrumbs__item::before {
     margin-inline: var(--space-2);
+    /* The second line keeps the slash out of what a screen reader says. An
+       older browser does not know that form and uses the first line. */
     content: "/";
+    content: "/" / "";
     opacity: 0.6;
   }
 
   .breadcrumbs__link {
     display: inline-flex;
     align-items: center;
-    min-height: 2.75rem;
+    min-width: var(--target-min);
+    min-height: var(--target-min);
     text-decoration: none;
   }
 

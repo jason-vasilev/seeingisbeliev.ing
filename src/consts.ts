@@ -1,21 +1,23 @@
 // Facts about the site and its owner that more than one page needs.
 
 export const SITE = {
-  // Set to true at launch. It opens robots.txt to crawlers and makes the
-  // Lighthouse check require that pages can be crawled.
+  // Set to true at launch. It opens robots.txt to crawlers.
   launched: false,
   // GoatCounter counts page views, without cookies. This address is public:
   // every page names it. The Content Security Policy in astro.config.mjs
-  // lets pages send counts to its origin and to no other.
+  // lets pages send counts to this one address and to no other.
   counter: "https://seeingisbelieving.goatcounter.com/count",
 
   name: "Seeing is Believing",
   domain: "seeingisbeliev.ing",
-  motto: "Seeing is believing.",
   description:
     "Portfolio and blog of Jason Vasilev, a senior web developer in Copenhagen who works on answer engine optimisation, performance and accessibility.",
-  locale: "en",
+  // British English. The pages, the structured data, the feed and the link
+  // previews all name this one language.
+  locale: "en-GB",
 } as const;
+
+const CITY = "Copenhagen";
 
 export const PERSON = {
   name: "Jason Vasilev",
@@ -23,7 +25,11 @@ export const PERSON = {
   alternateName: "Yasen Vasilev",
   role: "Senior Web Developer",
   employer: { name: "Famly", url: "https://www.famly.co/" },
-  location: "Copenhagen, Denmark",
+  city: CITY,
+  countryCode: "DK",
+  location: `${CITY}, Denmark`,
+  portraitAlt:
+    "Jason Vasilev, a bald man with a dark beard, smiling at a desk in a red checked shirt.",
   // Placeholder: the owner will supply the real address. See TODO.md.
   email: "hello@example.com",
   // Placeholder: replace with your own introduction.

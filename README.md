@@ -56,7 +56,10 @@ The pre-commit hook runs `scripts/check-secrets.sh staged`. It stops a commit th
 - Projects: `src/content/projects/*.md`. Each names the post that tells its story.
 - Categories: `src/data/categories.ts`. Experience, certificates and recommendations: `src/data/about.ts`.
 - Name, introduction and links: `src/consts.ts`
-- Post covers: a post without its own picture shows the cover of its category. `node scripts/make-covers.mjs` draws the covers and the social card again.
+- Post covers: a post without its own picture shows the cover of its category, on light or dark paper to match the reader's system. `node scripts/make-covers.mjs` draws the covers and the social card again.
+- Tags: a tag is written in lower case with hyphens (`technical-seo`). Its label comes from `tagLabel` in `src/lib/posts.ts`; add a word to `TAG_WORDS` there when a tag holds a name with capitals (`seo` becomes `SEO`). A tag page with one post stays out of search results until a second post gets the tag.
+- A Markdown link in a post to another site gets `rel="noopener noreferrer"` at build time. A link written as raw HTML must carry it itself.
+- `/llms.txt` lists the pages and posts for language models. It is built from the same content.
 
 Set `draft: true` to keep a post or project out of the built site.
 

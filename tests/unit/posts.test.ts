@@ -6,7 +6,9 @@ import {
   pageCount,
   readingTime,
   relatedPosts,
+  clip,
   tagLabel,
+  wordCount,
   type PostLike,
 } from "../../src/lib/posts";
 
@@ -69,8 +71,42 @@ describe("tagLabel", () => {
     ["css", "CSS"],
     ["aeo", "AEO"],
     ["astro", "Astro"],
+    ["vue", "Vue"],
+    ["javascript", "JavaScript"],
+    ["typescript", "TypeScript"],
+    ["ai-agents", "AI agents"],
+    ["llm-citations", "LLM citations"],
+    ["technical-seo", "Technical SEO"],
+    // Words that are also properties of every object.
+    ["constructor", "Constructor"],
+    ["js-constructor", "Js constructor"],
   ])("turns %s into %s", (tag, label) => {
     expect(tagLabel(tag)).toBe(label);
+  });
+});
+
+describe("clip", () => {
+  it("leaves a text that fits as it is", () => {
+    expect(clip("Short enough.", 20)).toBe("Short enough.");
+  });
+
+  it("cuts a long text at a word and never passes the limit", () => {
+    const clipped = clip("One two three; four five six seven", 20);
+    expect(clipped).toBe("One two three; four…");
+    expect(clipped.length).toBeLessThanOrEqual(20);
+    expect(clip("One two three; four five", 15)).toBe("One two three…");
+    expect(clip("One two three; four five", 17)).toBe("One two three…");
+  });
+
+  it("cuts inside the first word when that word alone is too long", () => {
+    expect(clip("Supercalifragilistic word", 10)).toBe("Supercali…");
+  });
+});
+
+describe("wordCount", () => {
+  it("counts words, whatever the space between them", () => {
+    expect(wordCount("  one two\n\nthree  ")).toBe(3);
+    expect(wordCount("")).toBe(0);
   });
 });
 

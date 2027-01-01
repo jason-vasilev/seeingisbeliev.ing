@@ -1,22 +1,26 @@
 ---
-import { getEntry } from "astro:content";
 import Icon from "../../components/Icon.astro";
 import SectionHeading from "../../components/SectionHeading.astro";
-import { getProjects, postUrl, type Project } from "../../content";
+import { PERSON } from "../../consts";
+import { getPosts, getProjects, postUrl, type Project } from "../../content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { breadcrumbNode, graph, itemListNode, projectNode, webPageNode } from "../../lib/schema";
+import {
+  breadcrumbNode,
+  graph,
+  itemListNode,
+  listId,
+  projectId,
+  projectNode,
+  webPageNode,
+} from "../../lib/schema";
 
 const title = "Projects";
-const description =
-  "Selected work by Jason Vasilev: his own open-source projects and websites built for Famly and for clients of Copenhagen agencies. Each project links to a post about how it was made.";
+const description = `Selected work by ${PERSON.name}: his own open-source projects and websites for Famly and agency clients. Each links to a post about how it was made.`;
 
 const projects = await getProjects();
-// The case study of each project, looked up once.
-const posts = new Map(
-  await Promise.all(
-    projects.map(async (project) => [project.id, await getEntry(project.data.post)] as const),
-  ),
-);
+// Public posts only: a project whose case study is a draft shows no link to it.
+const posts = new Map((await getPosts()).map((post) => [post.id, post]));
+const caseStudy = ({ data }: Project) => posts.get(data.post.id);
 
 const groups = [
   {
@@ -44,15 +48,23 @@ const facts = ({ data }: Project) =>
 
 const crumbs = [{ name: title, path: "/projects/" }];
 const schema = graph(
-  webPageNode({ path: "/projects/", name: title, description, type: "CollectionPage", crumbs }),
+  webPageNode({
+    path: "/projects/",
+    name: title,
+    description,
+    type: "CollectionPage",
+    mainEntity: listId("/projects/"),
+    breadcrumb: true,
+  }),
   breadcrumbNode("/projects/", crumbs),
   itemListNode(
     "/projects/",
-    projects.map(({ id, data }) => ({ name: data.title, path: `/projects/#${id}` })),
+    projects.map(({ id, data }) => ({ name: data.title, id: projectId(id) })),
   ),
-  ...projects.map(({ id, data }) =>
-    projectNode({ id, ...data, postPath: postUrl({ id: data.post.id }) }),
-  ),
+  ...projects.map((project) => {
+    const post = caseStudy(project);
+    return projectNode({ id: project.id, ...project.data, postPath: post && postUrl(post) });
+  }),
 );
 ---
 
@@ -74,7 +86,7 @@ const schema = graph(
           <ol class="projects__list" role="list">
             {group.items.map((project, index) => {
               const { data, id } = project;
-              const post = posts.get(id);
+              const post = caseStudy(project);
               return (
                 <li class="project" id={id}>
                   <span class="project__index" aria-hidden="true">
@@ -204,7 +216,7 @@ const schema = graph(
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
-    min-height: 2.75rem;
+    min-height: var(--target-min);
     font-size: var(--text-sm);
     font-weight: 500;
   }

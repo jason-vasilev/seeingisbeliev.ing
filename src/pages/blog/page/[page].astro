@@ -2,10 +2,11 @@
 // Pages two and up of the blog index. Page one is /blog/.
 import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
 import ListingPage from "../../../components/ListingPage.astro";
-import { getPosts } from "../../../content";
+import { PERSON } from "../../../consts";
+import { getPosts, postUrl } from "../../../content";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { BLOG_PAGE_SIZE, pageCount } from "../../../lib/posts";
-import { breadcrumbNode, graph, webPageNode } from "../../../lib/schema";
+import { breadcrumbNode, graph, itemListNode, listId, webPageNode } from "../../../lib/schema";
 
 export const getStaticPaths = (async () => {
   const allPosts = await getPosts();
@@ -29,14 +30,25 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { allPosts, current, last, posts } = Astro.props;
 const path = `/blog/page/${current}/`;
 const title = `Blog, page ${current} of ${last}`;
-const description = `Older posts by Jason Vasilev, page ${current} of ${last}.`;
+const description = `Older posts by ${PERSON.name}, page ${current} of ${last}.`;
 const crumbs = [
   { name: "Blog", path: "/blog/" },
   { name: `Page ${current}`, path },
 ];
 const schema = graph(
-  webPageNode({ path, name: title, description, type: "CollectionPage", crumbs }),
+  webPageNode({
+    path,
+    name: title,
+    description,
+    type: "CollectionPage",
+    mainEntity: listId(path),
+    breadcrumb: true,
+  }),
   breadcrumbNode(path, crumbs),
+  itemListNode(
+    path,
+    posts.map((post) => ({ name: post.data.title, path: postUrl(post) })),
+  ),
 );
 ---
 
