@@ -23,7 +23,7 @@ Tasks that need the site owner. Remove a line when it is done.
 ## Known limits
 
 - [ ] **TypeScript 7**: `@astrojs/check` 0.9.12 accepts TypeScript 5 or 6 only, so the project stays on 6.0.3. Move to 7 when the checker supports it.
-- [ ] **Package overrides**: `package.json` forces patched versions of `css-select`, `css-what`, `domutils` and `esbuild`, because Astro's own dependencies still ask for vulnerable ones. Remove each override when `npm audit` passes without it.
+- [ ] **Package overrides**: `package.json` forces patched versions of `css-select`, `css-what`, `domutils` and `esbuild`, because Astro's own dependencies still ask for vulnerable ones. Remove each override when `npm audit` passes without it. It also forces `glob` 15.0.14, the first version with both fixes, because Lighthouse's copy of Sentry still asks for version 14. It is an exact version so that an install does not take a release less than 7 days old.
 - [ ] **Security headers**: GitHub Pages cannot send HTTP headers. The Content Security Policy is set in a `<meta>` tag, which cannot express `frame-ancestors`, HSTS or reporting. To close that gap, put Cloudflare in front of the site or move hosting.
 
 ## Later
