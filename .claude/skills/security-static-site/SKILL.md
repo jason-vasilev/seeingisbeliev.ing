@@ -121,7 +121,7 @@ The workflow in `.github/workflows/site.yml` already follows these. Keep them tr
 - `persist-credentials: false` on checkout.
 - No `pull_request_target`. No `${{ github.event.* }}` text inside a `run:` line; pass it through `env:`.
 - No secrets are needed to build. If a step ever needs one, it does not run on pull requests from forks.
-- Deploy only from `main`.
+- Deploy only from `main`. A push to `main` skips `e2e` and `lighthouse`, so the "Protect main" ruleset must require all four check jobs on an up-to-date branch.
 
 ## Secrets
 
