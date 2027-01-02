@@ -1,6 +1,10 @@
 # Why: GitHub Pages cannot build Astro itself. This workflow checks each pull
 # request, so a broken, slow, inaccessible or leaking site never reaches main,
-# and publishes main to Pages.
+# and publishes main to Pages. A push to main skips the two slow browser jobs:
+# the pull request already passed them on the same code.
+# Needs: the "Protect main" ruleset (Settings > Rules). It requires the four
+# check jobs to pass on a branch that is up to date with main. Without it, a
+# page that failed e2e or lighthouse can be published.
 # Needs: Settings > Pages > Source set to "GitHub Actions".
 name: Check and deploy site
 
@@ -78,7 +82,8 @@ jobs:
 
   e2e:
     # Browser tests of every built page: behaviour, accessibility (axe) and
-    # the Content Security Policy.
+    # the Content Security Policy. Skipped on main: see the top of this file.
+    if: github.event_name != 'push'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -108,7 +113,9 @@ jobs:
           retention-days: 7
 
   lighthouse:
-    # Every page must score 100 in all four Lighthouse categories.
+    # Every page must score 100 in all four Lighthouse categories. Skipped on
+    # main: see the top of this file.
+    if: github.event_name != 'push'
     needs: build
     runs-on: ubuntu-latest
     # A hung browser must not hold the runner for GitHub's six hours.
@@ -142,7 +149,15 @@ jobs:
           retention-days: 7
 
   deploy:
-    if: github.ref == 'refs/heads/main'
+    # A skipped job in `needs` would skip this one too, so the condition names
+    # the results it accepts. A manual run must pass all four jobs.
+    if: >-
+      !cancelled()
+      && github.ref == 'refs/heads/main'
+      && needs.secrets.result == 'success'
+      && needs.build.result == 'success'
+      && (github.event_name == 'push'
+      || (needs.e2e.result == 'success' && needs.lighthouse.result == 'success'))
     needs: [secrets, build, e2e, lighthouse]
     runs-on: ubuntu-latest
     timeout-minutes: 10

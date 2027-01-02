@@ -69,4 +69,6 @@ Use [BEM](https://getbem.com) class names (`block__element--modifier`) in each c
 
 ## Deployment
 
-`.github/workflows/site.yml` publishes `main` to GitHub Pages. Until `launched` is `true` in `src/consts.ts`, `robots.txt` blocks all crawlers. In the repository, **Settings > Pages > Source** must be **GitHub Actions**.
+`.github/workflows/site.yml` publishes `main` to GitHub Pages. A merge runs `secrets` and `build` again, then deploys. It skips `e2e` and `lighthouse`, because the pull request already passed them on the same code. The **Protect main** ruleset (**Settings > Rules**) makes that true: all four jobs must pass, on a branch that is up to date with `main`. Keep it active. To run all four jobs on `main`, start the workflow by hand from the **Actions** tab.
+
+Until `launched` is `true` in `src/consts.ts`, `robots.txt` blocks all crawlers. In the repository, **Settings > Pages > Source** must be **GitHub Actions**.

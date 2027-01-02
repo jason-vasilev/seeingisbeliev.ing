@@ -16,7 +16,6 @@ Tasks that need the site owner. Remove a line when it is done.
 
 - [ ] **Secret scanning and push protection**: both are off. Turn them on under Settings > Advanced Security. They stop a secret at push time even if the local hook was skipped.
 - [ ] **Dependabot security updates**: off. Turn on under Settings > Advanced Security.
-- [ ] **Branch protection for `main`**: require the `secrets`, `build`, `e2e` and `lighthouse` checks to pass before merge.
 - [ ] **Enforce HTTPS**: check that Settings > Pages > Enforce HTTPS is on.
 - [ ] **Verify the custom domain**: under your account's Settings > Pages, add `seeingisbeliev.ing` as a verified domain. Then nobody else can attach the domain to their own Pages site if this repository is ever renamed or its Pages site is turned off.
 
